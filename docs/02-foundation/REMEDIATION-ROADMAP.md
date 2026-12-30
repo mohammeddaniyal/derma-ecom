@@ -1,7 +1,7 @@
 # Phase 2 — Technical Remediation Roadmap
 
-**Project:** `derma-ecom` (`apps/backend` + `apps/storefront`)  
-**Source of Truth:** [REPOSITORY-AUDIT.md](file:///Users/aitsmac/brother-store/docs/01-discovery/REPOSITORY-AUDIT.md)  
+**Project:** `derma-ecom` (`apps/backend` + `apps/storefront`)
+**Source of Truth:** [REPOSITORY-AUDIT.md](file:///Users/aitsmac/brother-store/docs/01-discovery/REPOSITORY-AUDIT.md)
 **Policy:** Fix every issue at its root cause. **Never** hide build failures via `ignoreBuildErrors`, remove ESLint rules, or silence warnings without explicit architectural justification.
 
 ---
@@ -11,7 +11,7 @@
 | Priority | Theme | Timing | Phase 3 Status |
 | --- | --- | --- | --- |
 | **P0 (Blocker)** | Node.js alignment, TypeScript failures + removing `ignoreBuildErrors: true`, ESLint errors, broken cart/checkout/auth-link defects | **Phase 3 (Before commerce config & redesign)** | **Completed** (node `v22.24.0` via `.nvmrc` for nvm/scripts; see PATH note) |
-| **P1 (High)** | React Hook warnings (`set-state-in-effect`, `refs`, `exhaustive-deps`), account profile stubs (`ProfileEmail`, `ProfilePassword`), order/cart edge cases, critical-flow tests, image optimization, region cache | **Phase 3–4 (Before feature/UI launch)** | **Mostly Completed** (`ProfilePassword`/confirmation email/Redis wiring deferred to `D-04`/`D-06`/`D-09`) |
+| **P1 (High)** | React Hook warnings (`set-state-in-effect`, `refs`, `exhaustive-deps`), account profile stubs (`ProfileEmail`, `ProfilePassword`), order/cart edge cases, critical-flow tests, image optimization, region cache | **Phase 3–4 (Before feature/UI launch)** | **Mostly Completed** (`ProfilePassword`/confirmation email/Redis wiring deferred to `D-03`/`D-06`/`D-09`) |
 | **P2 (Medium)** | Legacy Medusa v1 onboarding references, unused `pg` dependency, missing `apps/storefront/.env.template`, browser-side Server Action call in `sdk.client.fetch`, Redis wiring for multi-worker production, UCP/payment-SDK pruning | **Phase 4–5 (Infrastructure & polish)** | **Partially Completed** (`7001` links, `pg` removal, `.env.template` done; UCP/SDKs deferred to `D-02`/`D-10`) |
 
 ---
@@ -95,7 +95,7 @@ Total: **28 warnings** (`21 × react-hooks/set-state-in-effect`, `4 × react-hoo
 | **`OrderDetails` attribute typo & unconfigured email claim** | `src/modules/order/components/order-details/index.tsx:18, 50` | `sata-testid="order-payment-status"` typo; claims confirmation email was sent even before an email provider is configured. | Fix `data-testid` typo; ensure email provider is configured before launch (or align copy). | **P1** |
 
 - **Verification Criteria:** Automated checkout flow check covers `/checkout` with and without `?step=`, guest address submission, flat shipping selection, manual payment completion, cookie clearing, and order confirmation rendering with 0 runtime errors.
-- **Phase 3 Status:** **Completed for code defects & unit/API coverage; Deferred for confirmation-email copy** — Fixed missing `await` on `getCartId()`/`removeCartId()`, added `getCheckoutStep`/`resolveCheckoutStep` fallback in `src/lib/util/checkout.ts`, forwarded auth/locale in `/cart/add`, bounded quantity + removed duplicate option `1`, cleared `isLoadingPrices` for flat-only shipping, fixed `0`-amount handling in `getPricesForVariant`/`cheapestPrice`, fixed `PaymentDetails` optional chaining, and fixed `OrderDetails` `data-testid`. Order confirmation copy remains deferred until `D-04` (transactional email) is configured; full browser E2E checkout remains for Phase 4/5 once `D-01`/`D-02` are decided.
+- **Phase 3 Status:** **Completed for code defects & unit/API coverage; Deferred for confirmation-email copy** — Fixed missing `await` on `getCartId()`/`removeCartId()`, added `getCheckoutStep`/`resolveCheckoutStep` fallback in `src/lib/util/checkout.ts`, forwarded auth/locale in `/cart/add`, bounded quantity + removed duplicate option `1`, cleared `isLoadingPrices` for flat-only shipping, fixed `0`-amount handling in `getPricesForVariant`/`cheapestPrice`, fixed `PaymentDetails` optional chaining, and fixed `OrderDetails` `data-testid`. Order confirmation copy remains deferred until `D-06` (transactional email) is configured; full browser E2E checkout remains for Phase 4/5 once `D-01`/`D-02` are decided.
 
 ---
 
@@ -109,7 +109,7 @@ Total: **28 warnings** (`21 × react-hooks/set-state-in-effect`, `4 × react-hoo
 | **Unbounded in-memory `regionMap` cache** | `src/lib/data/regions.ts:32` | Module-level `Map` caches regions forever without TTL, unlike `middleware.ts` (1-hour TTL), causing stale region/policy metadata until process restart. | Rely on Next.js `fetch` cache tags (`regions-${cacheId}` + `revalidate: 3600`) instead of an uninvalidated module-level `Map`. | **P1** |
 
 - **Verification Criteria:** Account profile actions either perform real persisted updates or are accurately read-only; mobile `< 1024px` renders account overview cleanly; region metadata updates reflect after cache revalidation.
-- **Phase 3 Status:** **Partially Completed (`ProfilePassword` & email edit blocked on `D-09`/`D-04`)** — Converted `ProfileEmail` from fake success to read-only display, made mobile `Overview` responsive by removing `hidden small:block`, and replaced `regionMap` in `src/lib/data/regions.ts` with cached `listRegions()` fetches. Real email-change and password-reset flows remain blocked on business/auth policy `D-09` and transactional email provider `D-04`.
+- **Phase 3 Status:** **Partially Completed (`ProfilePassword` & email edit blocked on `D-09`/`D-06`)** — Converted `ProfileEmail` from fake success to read-only display, made mobile `Overview` responsive by removing `hidden small:block`, and replaced `regionMap` in `src/lib/data/regions.ts` with cached `listRegions()` fetches. Real email-change and password-reset flows remain blocked on business/auth policy `D-09` and transactional email provider `D-06`.
 
 ---
 
@@ -125,7 +125,7 @@ Total: **28 warnings** (`21 × react-hooks/set-state-in-effect`, `4 × react-hoo
 | Hardcoded `"Medusa Store"` branding & starter policy notices | `site.ts`, `nav`, `footer`, `checkout/layout`, `review`, `register`, `policies/templates` | Centralize brand config (`STORE_NAME`) and replace copy during Phase 4/5 once brand name & policies are decided. | **P1/P2** |
 
 - **Verification Criteria:** Crawl/grep of all internal `href` targets confirms every link resolves to a valid App Router route returning HTTP 200 (for public routes) or authenticated dashboard routes.
-- **Phase 3 Status:** **Completed for broken links & starter copy bugs; Branding copy deferred** — Fixed `/privacy`, `/terms`, `/contact`, `/returns`, duplicated category title suffix, and `7001` onboarding URLs. Hardcoded `"Medusa Store"` brand copy and placeholder policy text remain deferred to Phase 4/5 (`D-07`/brand identity).
+- **Phase 3 Status:** **Completed for broken links & starter copy bugs; Branding copy deferred** — Fixed `/privacy`, `/terms`, `/contact`, `/returns`, duplicated category title suffix, and `7001` onboarding URLs. Hardcoded `"Medusa Store"` brand copy and placeholder policy text remain deferred to Phase 4/5 (`D-11`/brand identity).
 
 ---
 
@@ -159,4 +159,4 @@ Total: **28 warnings** (`21 × react-hooks/set-state-in-effect`, `4 × react-hoo
 | **Search currency & sync coupling** | `apps/backend/src/search/product.ts`, `helpers/pricing.ts`, `apps/storefront/src/lib/search-client.ts` | Hardcoded `["eur", "usd"]` arrays in two apps + documented `TODO`s where price lists and batch links don't emit search events. | Sync currencies to target region in Phase 4; add scheduled/hooked re-index or admin reindex check if price lists are used. | **P1** |
 
 - **Verification Criteria:** `npm run build` succeeds cleanly with `ignoreBuildErrors` removed, Next.js Image Optimization enabled for configured image hosts, and zero unnecessary Server Action calls during InstantSearch queries.
-- **Phase 3 Status:** **Partially Completed (Hosting/Decision items deferred)** — Removed `ignoreBuildErrors: true` and `images.unoptimized: true` (configured `dangerouslyAllowLocalIP` only in development), removed unused `pg`/`@types/pg` from storefront, fixed browser `getLocaleHeader()` to read `document.cookie`, and added `apps/storefront/.env.template`. Production image `remotePatterns` (`D-05`), Redis module wiring (`D-06`), UCP route pruning (`D-10`), empty collections homepage redesign (Phase 5), and region currency sync (`D-01`) remain deferred until those decisions are resolved.
+- **Phase 3 Status:** **Partially Completed (Hosting/Decision items deferred)** — Removed `ignoreBuildErrors: true` and `images.unoptimized: true` (configured `dangerouslyAllowLocalIP` only in development), removed unused `pg`/`@types/pg` from storefront, fixed browser `getLocaleHeader()` to read `document.cookie`, and added `apps/storefront/.env.template`. Production image `remotePatterns` (`D-07`), Redis module wiring (`D-03`), UCP route pruning (`D-10`), empty collections homepage redesign (Phase 5), and region currency sync (`D-01`) remain deferred until those decisions are resolved.
