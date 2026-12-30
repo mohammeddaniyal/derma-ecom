@@ -9,16 +9,35 @@ type ThumbnailProps = {
   images?: { url?: string }[] | null
   size?: "small" | "medium" | "large" | "full" | "square"
   isFeatured?: boolean
+  fit?: "cover" | "contain"
+  priority?: boolean
   className?: string
   alt?: string
   "data-testid"?: string
+}
+
+const getSizesForSize = (size: NonNullable<ThumbnailProps["size"]>) => {
+  switch (size) {
+    case "square":
+    case "small":
+      return "96px"
+    case "medium":
+      return "290px"
+    case "large":
+      return "440px"
+    case "full":
+    default:
+      return "(max-width: 767px) 46vw, (max-width: 1023px) 30vw, (max-width: 1279px) 24vw, 290px"
+  }
 }
 
 const Thumbnail: React.FC<ThumbnailProps> = ({
   thumbnail,
   images,
   size = "small",
-  isFeatured,
+  isFeatured: _isFeatured,
+  fit = "contain",
+  priority = false,
   className,
   alt = "",
   "data-testid": dataTestid,
@@ -28,42 +47,54 @@ const Thumbnail: React.FC<ThumbnailProps> = ({
   return (
     <Container
       className={clx(
-        "relative w-full overflow-hidden p-4 bg-ui-bg-subtle shadow-elevation-card-rest rounded-large group-hover:shadow-elevation-card-hover transition-shadow ease-in-out duration-150",
-        className,
+        "relative w-full aspect-square overflow-hidden rounded-lg border border-line/70 bg-frame p-0 transition-colors duration-150 motion-reduce:transition-none group-hover:border-line-strong",
         {
-          "aspect-[11/14]": isFeatured,
-          "aspect-[9/16]": !isFeatured && size !== "square",
-          "aspect-[1/1]": size === "square",
           "w-[180px]": size === "small",
           "w-[290px]": size === "medium",
           "w-[440px]": size === "large",
-          "w-full": size === "full",
-        }
+          "w-full": size === "full" || size === "square",
+        },
+        className
       )}
       data-testid={dataTestid}
     >
-      <ImageOrPlaceholder image={initialImage} size={size} alt={alt} />
+      <ImageOrPlaceholder
+        image={initialImage}
+        size={size}
+        alt={alt}
+        fit={fit}
+        priority={priority}
+      />
     </Container>
   )
 }
 
 const ImageOrPlaceholder = ({
   image,
-  size,
+  size = "small",
   alt,
-}: Pick<ThumbnailProps, "size" | "alt"> & { image?: string }) => {
+  fit = "contain",
+  priority = false,
+}: Pick<ThumbnailProps, "size" | "alt" | "fit" | "priority"> & {
+  image?: string
+}) => {
   return image ? (
     <Image
       src={image}
       alt={alt ?? ""}
-      className="absolute inset-0 object-cover object-center"
+      className={clx(
+        "absolute inset-0 object-center",
+        fit === "contain" ? "object-contain p-2 sm:p-3" : "object-cover"
+      )}
       draggable={false}
-      quality={50}
-      sizes="(max-width: 576px) 280px, (max-width: 768px) 360px, (max-width: 992px) 480px, 800px"
+      quality={75}
+      priority={priority}
+      loading={priority ? "eager" : undefined}
+      sizes={getSizesForSize(size)}
       fill
     />
   ) : (
-    <div className="w-full h-full absolute inset-0 flex items-center justify-center">
+    <div className="w-full h-full absolute inset-0 flex items-center justify-center text-ink-muted">
       <PlaceholderImage size={size === "small" ? 16 : 24} />
     </div>
   )

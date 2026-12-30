@@ -15,14 +15,21 @@ import {
 import useSearchSettled from "@lib/hooks/use-search-settled"
 import useToggleState from "@lib/hooks/use-toggle-state"
 import { PRODUCT_INDEX_NAME, searchClient } from "@lib/search-client"
+import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import { Text } from "@modules/common/components/ui"
 import SearchDrawer from "./drawer"
 import SearchHit, { ProductHit } from "./hit"
 
-const HITS_PER_PAGE = 12
+const HITS_PER_PAGE = 8
 const DEBOUNCE_MS = 250
 
-const SearchPanel = ({ onNavigate }: { onNavigate: () => void }) => {
+const SearchPanel = ({
+  currencyCode,
+  onNavigate,
+}: {
+  currencyCode: string
+  onNavigate: () => void
+}) => {
   const timer = useRef<number | undefined>(undefined)
 
   const queryHook = useCallback(
@@ -48,9 +55,14 @@ const SearchPanel = ({ onNavigate }: { onNavigate: () => void }) => {
 
   return (
     <>
-      <div className="flex items-center gap-x-3 border-b border-ui-border-base px-4">
-        <MagnifyingGlass className="shrink-0 text-ui-fg-muted" />
+      <div className="flex items-center gap-x-3 border-b border-line px-4">
+        <MagnifyingGlass className="shrink-0 text-ink-muted" aria-hidden="true" />
+        <label htmlFor="global-search-input" className="sr-only">
+          Search products
+        </label>
         <input
+          id="global-search-input"
+          name="q"
           type="search"
           value={inputValue}
           onChange={(event) => {
@@ -58,55 +70,73 @@ const SearchPanel = ({ onNavigate }: { onNavigate: () => void }) => {
             refine(event.target.value)
           }}
           placeholder="Search products"
-          aria-label="Search products"
+          autoComplete="off"
+          spellCheck={false}
           autoFocus
-          className="txt-medium w-full bg-transparent py-4 text-ui-fg-base outline-none placeholder:text-ui-fg-muted"
+          className="w-full min-h-[48px] bg-transparent py-3 text-base md:text-sm text-ink outline-none placeholder:text-ink-muted"
           data-testid="search-input"
         />
       </div>
 
-      <div className="flex-1 overflow-y-auto">
+      <div className="flex-1 overflow-y-auto" aria-live="polite">
         {!hasInput ? (
           <Text
-            className="px-4 py-6 text-center text-ui-fg-muted"
+            className="px-4 py-8 text-center text-sm text-ink-muted"
             data-testid="search-empty"
           >
-            Start typing to search for products.
+            Start typing to search products.
           </Text>
         ) : status === "error" ? (
-          <Text
-            className="px-4 py-6 text-center text-ui-fg-error"
+          <div
+            role="alert"
+            className="m-4 rounded-md border border-status-error-border bg-status-error-bg px-4 py-3 text-sm text-status-error-fg"
             data-testid="search-error"
           >
-            Couldn&apos;t search products
+            Couldn&apos;t load search results
             {error?.message ? `: ${error.message}` : "."}
-          </Text>
+          </div>
         ) : !isSettled ? (
           <Text
-            className="px-4 py-6 text-center text-ui-fg-muted"
+            className="px-4 py-8 text-center text-sm text-ink-muted"
             data-testid="search-loading"
           >
             Searching&hellip;
           </Text>
         ) : hasResults ? (
-          <ul className="py-2" data-testid="search-results">
-            {items.map((hit) => (
-              <SearchHit key={hit.objectID} hit={hit} onNavigate={onNavigate} />
-            ))}
-          </ul>
+          <>
+            <ul className="divide-y divide-line/60 py-1" data-testid="search-results">
+              {items.map((hit) => (
+                <SearchHit
+                  key={hit.objectID}
+                  hit={hit}
+                  currencyCode={currencyCode}
+                  onNavigate={onNavigate}
+                />
+              ))}
+            </ul>
+            <div className="border-t border-line p-4">
+              <LocalizedClientLink
+                href={`/search?q=${encodeURIComponent(query.trim())}`}
+                onClick={onNavigate}
+                className="inline-flex min-h-[44px] w-full items-center justify-center rounded-md border border-line-strong text-sm font-medium text-ink hover:bg-surface transition-colors"
+              >
+                View all results for &quot;{query.trim()}&quot;
+              </LocalizedClientLink>
+            </div>
+          </>
         ) : isPending || !query.trim() ? (
           <Text
-            className="px-4 py-6 text-center text-ui-fg-muted"
+            className="px-4 py-8 text-center text-sm text-ink-muted"
             data-testid="search-loading"
           >
             Searching&hellip;
           </Text>
         ) : (
           <Text
-            className="px-4 py-6 text-center text-ui-fg-subtle"
+            className="px-4 py-8 text-center text-sm text-ink-secondary"
             data-testid="search-no-results"
           >
-            No products found for &quot;{query}&quot;
+            No products found for &quot;{query}&quot;.
           </Text>
         )}
       </div>
@@ -114,13 +144,13 @@ const SearchPanel = ({ onNavigate }: { onNavigate: () => void }) => {
   )
 }
 
-const Search = () => {
+const Search = ({ currencyCode = "inr" }: { currencyCode?: string }) => {
   const { state: isOpen, open, close } = useToggleState()
   const { countryCode } = useParams<{ countryCode: string }>()
 
   return (
     <>
-      {/* A real link so search works without JavaScript; with JS it opens the drawer instead. */}
+      {/* Real link so search works without JavaScript; JS upgrades it to the drawer. */}
       <Link
         href={`/${countryCode}/search`}
         onClick={(event) => {
@@ -128,10 +158,10 @@ const Search = () => {
           open()
         }}
         aria-label="Search products"
-        className="flex items-center hover:text-ui-fg-base"
+        className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md text-ink-secondary hover:bg-surface hover:text-ink transition-colors"
         data-testid="nav-search-button"
       >
-        <MagnifyingGlass />
+        <MagnifyingGlass aria-hidden="true" />
       </Link>
 
       <SearchDrawer isOpen={isOpen} close={close}>
@@ -141,7 +171,7 @@ const Search = () => {
           future={{ preserveSharedStateOnUnmount: true }}
         >
           <Configure hitsPerPage={HITS_PER_PAGE} />
-          <SearchPanel onNavigate={close} />
+          <SearchPanel currencyCode={currencyCode} onNavigate={close} />
         </InstantSearch>
       </SearchDrawer>
     </>

@@ -10,6 +10,20 @@ module.exports = {
     "./src/modules/**/*.{js,ts,jsx,tsx}",
   ],
   theme: {
+    screens: {
+      "2xsmall": "320px",
+      xsmall: "512px",
+      sm: "640px",
+      md: "768px",
+      lg: "1024px",
+      small: "1024px",
+      xl: "1280px",
+      medium: "1280px",
+      "2xl": "1440px",
+      large: "1440px",
+      xlarge: "1680px",
+      "2xlarge": "1920px",
+    },
     extend: {
       transitionProperty: {
         width: "width margin",
@@ -20,6 +34,43 @@ module.exports = {
         padding: "padding-top padding-right padding-bottom padding-left",
       },
       colors: {
+        canvas: "var(--ds-bg-canvas)",
+        surface: "var(--ds-bg-surface)",
+        frame: "var(--ds-bg-frame)",
+        footer: "var(--ds-bg-footer)",
+        ink: {
+          DEFAULT: "var(--ds-fg-primary)",
+          secondary: "var(--ds-fg-secondary)",
+          muted: "var(--ds-fg-muted)",
+        },
+        "on-dark": {
+          DEFAULT: "var(--ds-fg-on-dark)",
+          muted: "var(--ds-fg-on-dark-muted)",
+        },
+        line: {
+          DEFAULT: "var(--ds-border-subtle)",
+          strong: "var(--ds-border-strong)",
+        },
+        accent: {
+          DEFAULT: "var(--ds-accent)",
+          hover: "var(--ds-accent-hover)",
+          tint: "var(--ds-accent-tint)",
+          ink: "var(--ds-accent-ink)",
+        },
+        status: {
+          "success-fg": "var(--ds-success-fg)",
+          "success-bg": "var(--ds-success-bg)",
+          "success-border": "var(--ds-success-border)",
+          "warning-fg": "var(--ds-warning-fg)",
+          "warning-bg": "var(--ds-warning-bg)",
+          "warning-border": "var(--ds-warning-border)",
+          "error-fg": "var(--ds-error-fg)",
+          "error-bg": "var(--ds-error-bg)",
+          "error-border": "var(--ds-error-border)",
+          "info-fg": "var(--ds-info-fg)",
+          "info-bg": "var(--ds-info-bg)",
+          "info-border": "var(--ds-info-border)",
+        },
         grey: {
           0: "#FFFFFF",
           5: "#F9FAFB",
@@ -45,20 +96,12 @@ module.exports = {
       maxWidth: {
         "8xl": "100rem",
       },
-      screens: {
-        "2xsmall": "320px",
-        xsmall: "512px",
-        small: "1024px",
-        medium: "1280px",
-        large: "1440px",
-        xlarge: "1680px",
-        "2xlarge": "1920px",
-      },
       fontSize: {
         "3xl": "2rem",
       },
       fontFamily: {
         sans: [
+          "var(--font-body)",
           "Inter",
           "-apple-system",
           "BlinkMacSystemFont",
@@ -66,6 +109,13 @@ module.exports = {
           "Roboto",
           "Helvetica Neue",
           "Ubuntu",
+          "sans-serif",
+        ],
+        display: [
+          "var(--font-display)",
+          "Plus Jakarta Sans",
+          "var(--font-body)",
+          "Inter",
           "sans-serif",
         ],
       },

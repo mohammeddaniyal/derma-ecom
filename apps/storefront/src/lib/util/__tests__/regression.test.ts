@@ -5,6 +5,11 @@ import { getPricesForVariant } from "../get-product-price"
 import { convertToLocale, getDefaultLocaleForCurrency } from "../money"
 import { getRegionPolicies } from "../store-policies"
 import { indexedCurrency, priceAttribute } from "../search-currency"
+import {
+  BackendUnavailableError,
+  fetchRegionsWithRetry,
+  resolveRegionCacheOnError,
+} from "../middleware-regions"
 
 test("getCheckoutStep infers address, delivery, or payment from cart state", () => {
   assert.equal(getCheckoutStep(null), "address")
@@ -102,4 +107,127 @@ test("search client currency helpers prioritize INR attributes", () => {
   assert.equal(indexedCurrency("unknown"), "inr")
   assert.equal(priceAttribute("min_price", "inr"), "min_price_inr")
   assert.equal(priceAttribute("max_price", "inr"), "max_price_inr")
+})
+
+test("fetchRegionsWithRetry returns regions immediately when backend responds 200", async () => {
+  let calls = 0
+  const mockFetch = (async () => {
+    calls++
+    return new Response(JSON.stringify({ regions: [{ id: "reg_in" }] }), {
+      status: 200,
+    })
+  }) as typeof fetch
+
+  const data = await fetchRegionsWithRetry<{ regions: { id: string }[] }>(
+    mockFetch,
+    "http://localhost:9000/store/regions",
+    { method: "GET" },
+    { backendUrl: "http://localhost:9000", maxAttempts: 2, retryDelayMs: 0 }
+  )
+
+  assert.equal(calls, 1)
+  assert.deepEqual(data.regions, [{ id: "reg_in" }])
+})
+
+test("fetchRegionsWithRetry retries once on transient TypeError and recovers", async () => {
+  let calls = 0
+  const mockFetch = (async () => {
+    calls++
+    if (calls === 1) {
+      throw new TypeError("fetch failed")
+    }
+    return new Response(JSON.stringify({ regions: [{ id: "reg_in" }] }), {
+      status: 200,
+    })
+  }) as typeof fetch
+
+  const data = await fetchRegionsWithRetry<{ regions: { id: string }[] }>(
+    mockFetch,
+    "http://localhost:9000/store/regions",
+    { method: "GET" },
+    {
+      backendUrl: "http://localhost:9000",
+      maxAttempts: 2,
+      retryDelayMs: 0,
+      sleep: async () => {},
+    }
+  )
+
+  assert.equal(calls, 2)
+  assert.equal(data.regions[0].id, "reg_in")
+})
+
+test("fetchRegionsWithRetry does not retry 401/403 authorization errors", async () => {
+  let calls = 0
+  const mockFetch = (async () => {
+    calls++
+    return new Response("Unauthorized", { status: 401 })
+  }) as typeof fetch
+
+  await assert.rejects(
+    () =>
+      fetchRegionsWithRetry(
+        mockFetch,
+        "http://localhost:9000/store/regions",
+        { method: "GET" },
+        {
+          backendUrl: "http://localhost:9000",
+          maxAttempts: 2,
+          retryDelayMs: 0,
+          sleep: async () => {},
+        }
+      ),
+    (error: unknown) =>
+      error instanceof BackendUnavailableError &&
+      error.status === 401 &&
+      error.message.includes("HTTP 401")
+  )
+
+  assert.equal(calls, 1)
+})
+
+test("fetchRegionsWithRetry throws diagnosable BackendUnavailableError after bounded retries", async () => {
+  let calls = 0
+  const mockFetch = (async () => {
+    calls++
+    const err = new TypeError("fetch failed")
+    ;(err as { cause?: { code: string } }).cause = { code: "ECONNREFUSED" }
+    throw err
+  }) as typeof fetch
+
+  await assert.rejects(
+    () =>
+      fetchRegionsWithRetry(
+        mockFetch,
+        "http://localhost:9000/store/regions",
+        { method: "GET" },
+        {
+          backendUrl: "http://localhost:9000",
+          maxAttempts: 2,
+          retryDelayMs: 0,
+          sleep: async () => {},
+        }
+      ),
+    (error: unknown) =>
+      error instanceof BackendUnavailableError &&
+      error.backendUrl === "http://localhost:9000" &&
+      error.message.includes("ECONNREFUSED") &&
+      error.message.includes("http://localhost:9000/health")
+  )
+
+  assert.equal(calls, 2)
+})
+
+test("resolveRegionCacheOnError preserves cached regions and never fabricates a fallback", () => {
+  const cached = new Map([["in", { id: "reg_in" }]])
+  const err = new BackendUnavailableError({
+    backendUrl: "http://localhost:9000",
+    reason: "ECONNREFUSED",
+  })
+
+  assert.equal(resolveRegionCacheOnError(cached, err), cached)
+  assert.throws(
+    () => resolveRegionCacheOnError(new Map(), err),
+    (thrown: unknown) => thrown === err
+  )
 })

@@ -25,21 +25,30 @@ export default async function PageLayout(props: { children: React.ReactNode }) {
   }
 
   return (
-    <>
+    <div className="flex min-h-screen flex-col bg-canvas text-ink">
+      <a href="#main-content" className="skip-link">
+        Skip to main content
+      </a>
       <Nav />
-      {customer && cart && (
-        <CartMismatchBanner customer={customer} cart={cart} />
-      )}
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="relative flex-1 focus:outline-none"
+      >
+        {customer && cart && (
+          <CartMismatchBanner customer={customer} cart={cart} />
+        )}
 
-      {cart && (
-        <FreeShippingPriceNudge
-          variant="popup"
-          cart={cart}
-          shippingOptions={shippingOptions}
-        />
-      )}
-      {props.children}
+        {cart && (
+          <FreeShippingPriceNudge
+            variant="popup"
+            cart={cart}
+            shippingOptions={shippingOptions}
+          />
+        )}
+        {props.children}
+      </main>
       <Footer />
-    </>
+    </div>
   )
 }
