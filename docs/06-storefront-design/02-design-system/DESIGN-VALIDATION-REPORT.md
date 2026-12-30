@@ -99,8 +99,8 @@ Every Gate B specification maps cleanly onto existing **Next.js 16 + Tailwind v3
 
 ## 5. Gate B Exit Checklist & Decisions Needed Before Gate C
 
-Before starting **Gate C (Implementation)**:
-- [ ] Owner approves Gate B design direction (*Quiet Clinical Everyday*), provisional palette (`#1F4E4A` accent on warm neutrals), and typography (`Plus Jakarta Sans` + `Inter`) — **or** supplies brand overrides (`D-11`).
-- [ ] Owner confirms whether Gate C should proceed using **placeholder brand slots** (`[Brand Name]`, conditional skincare slots) while `D-02`, `D-04`, `D-05`, `D-06`, `D-08`, `D-09`, `D-10`, and `D-11` are finalized, **or** wait for `D-11` brand name/logo/photography first.
-- [ ] Owner confirms preferred `ISS-007` no-cart `/in/checkout` behavior **after** valid-cart checkout verification (`redirect` to `/in/cart` vs. dedicated recovery card vs. leave `404`).
-- [ ] Card aspect ratio confirmation: **`1:1` square** (default recommended for starter + skincare packshots) vs. `4:5` portrait based on planned photography shoot.
+*(Updated in Gate C @ `feature/phase-6-gate-c-validation` — historical Gate B items preserved with owner approvals recorded:)*
+- [x] Owner approves Gate B design direction (*Quiet Clinical Everyday*), provisional palette (`#1F4E4A` accent on warm neutrals), and typography (`Plus Jakarta Sans` + `Inter`) — **Locked** (centrally swappable via `:root` / `next/font/google` once `D-11` arrives).
+- [x] Owner confirms proceeding with **neutral placeholder brand slots** (`[Brand Name]`, conditional skincare slots) while `D-02`, `D-04`, `D-05`, `D-06`, `D-08`, `D-09`, `D-10`, and `D-11` remain open — **Locked** (no invented brand/catalogue data).
+- [x] Owner confirms `ISS-007` no-cart `/in/checkout` behavior: **redirect to `/in/cart`** (`/${countryCode}/cart`) — **Locked** (queued as `WP-07` implementation task; valid-cart browser walkthrough scheduled during implementation QA).
+- [x] Card aspect ratio confirmation: **`1:1` square** — **Locked**.
