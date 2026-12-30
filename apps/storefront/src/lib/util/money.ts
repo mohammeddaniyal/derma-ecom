@@ -8,15 +8,20 @@ type ConvertToLocaleParams = {
   locale?: string
 }
 
+export const getDefaultLocaleForCurrency = (currencyCode?: string) =>
+  currencyCode?.toLowerCase() === "inr" ? "en-IN" : "en-US"
+
 export const convertToLocale = ({
   amount,
   currency_code,
   minimumFractionDigits,
   maximumFractionDigits,
-  locale = "en-US",
+  locale,
 }: ConvertToLocaleParams) => {
+  const resolvedLocale = locale ?? getDefaultLocaleForCurrency(currency_code)
+
   return currency_code && !isEmpty(currency_code)
-    ? new Intl.NumberFormat(locale, {
+    ? new Intl.NumberFormat(resolvedLocale, {
         style: "currency",
         currency: currency_code,
         minimumFractionDigits,

@@ -2,7 +2,9 @@ import assert from "node:assert/strict"
 import test from "node:test"
 import { getCheckoutStep, resolveCheckoutStep } from "../checkout"
 import { getPricesForVariant } from "../get-product-price"
+import { convertToLocale, getDefaultLocaleForCurrency } from "../money"
 import { getRegionPolicies } from "../store-policies"
+import { indexedCurrency, priceAttribute } from "../search-currency"
 
 test("getCheckoutStep infers address, delivery, or payment from cart state", () => {
   assert.equal(getCheckoutStep(null), "address")
@@ -78,4 +80,26 @@ test("getRegionPolicies parses valid region metadata and rejects incomplete valu
       transitDays: { min: 2, max: 4 },
     }
   )
+})
+
+test("convertToLocale formats INR with en-IN grouping and preserves en-US fallback", () => {
+  assert.equal(getDefaultLocaleForCurrency("inr"), "en-IN")
+  assert.equal(getDefaultLocaleForCurrency("eur"), "en-US")
+
+  assert.equal(
+    convertToLocale({ amount: 129900, currency_code: "inr" }),
+    "₹1,29,900.00"
+  )
+  assert.equal(
+    convertToLocale({ amount: 499, currency_code: "inr" }),
+    "₹499.00"
+  )
+})
+
+test("search client currency helpers prioritize INR attributes", () => {
+  assert.equal(indexedCurrency("inr"), "inr")
+  assert.equal(indexedCurrency("INR"), "inr")
+  assert.equal(indexedCurrency("unknown"), "inr")
+  assert.equal(priceAttribute("min_price", "inr"), "min_price_inr")
+  assert.equal(priceAttribute("max_price", "inr"), "max_price_inr")
 })

@@ -13,8 +13,12 @@ describe("search helpers", () => {
     expect(result).toEqual(["Size:30ml", "Size:50ml", "Skin Type:Dry"])
   })
 
-  it("computes min/max/original/on_sale pricing per currency", () => {
+  it("computes min/max/original/on_sale pricing per currency including INR", () => {
     const result = toProductPricing({
+      inr: [
+        { calculated_price: { calculated_amount: 499, original_amount: 599 } },
+        { calculated_price: { calculated_amount: 799, original_amount: 799 } },
+      ],
       eur: [
         { calculated_price: { calculated_amount: 12, original_amount: 15 } },
         { calculated_price: { calculated_amount: 20, original_amount: 20 } },
@@ -25,6 +29,10 @@ describe("search helpers", () => {
     })
 
     expect(result).toEqual({
+      min_price_inr: 499,
+      max_price_inr: 799,
+      original_price_inr: 599,
+      on_sale_inr: true,
       min_price_eur: 12,
       max_price_eur: 20,
       original_price_eur: 15,

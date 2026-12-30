@@ -8,12 +8,12 @@
 
 ## Canonical Decision Index (`D-01`–`D-11`)
 
-| ID | Topic | Timing Classification (Updated Phase 4) | Current Status |
+| ID | Topic | Timing Classification (Updated Phase 5) | Current Status |
 | --- | --- | --- | --- |
-| **D-01** | Target Geography, Currency, and Region | Required before implementation | Pending Owner Approval |
-| **D-02** | Payment Gateway & Payment Methods | Required before implementation | Pending Owner Approval |
-| **D-03** | Hosting, Deployment & Runtime Infrastructure | Required before implementation | Pending Owner Approval |
-| **D-04** | Skincare Product Attributes & Catalog Structure | Required before implementation | Pending Owner Approval |
+| **D-01** | Target Geography, Currency, and Region | Required before implementation | **Approved (India / `INR` domestic-only; Phase 5)** |
+| **D-02** | Payment Gateway & Payment Methods | Required before implementation | **Deferred by Owner (Clean boundaries maintained)** |
+| **D-03** | Hosting, Deployment & Runtime Infrastructure | Required before implementation | **Direction Approved (Lean managed; exact stack pending)** |
+| **D-04** | Skincare Product Attributes & Catalog Structure | Required before implementation | **Pending Final Catalogue (Core-first readiness done)** |
 | **D-05** | Shipping & Fulfillment Model | Can be decided during implementation | Pending Owner Approval |
 | **D-06** | Transactional Email Provider | Can be decided during implementation | Pending Owner Approval |
 | **D-07** | Product Image & File Storage | Can be decided during implementation | Pending Owner Approval |

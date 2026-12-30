@@ -34,26 +34,24 @@ export const retrieveRegion = async (id: string) => {
     .then(({ region }) => region)
 }
 
-export const getRegion = async (countryCode: string) => {
+export const getRegion = async (countryCode?: string) => {
   const regions = await listRegions()
 
   if (!regions?.length) {
     return null
   }
 
-  const normalized = countryCode?.toLowerCase()
-  const matched = normalized
-    ? regions.find((region) =>
+  const normalized = countryCode?.trim().toLowerCase()
+  if (normalized) {
+    return (
+      regions.find((region) =>
         region.countries?.some((c) => c?.iso_2?.toLowerCase() === normalized)
-      )
-    : undefined
-
-  if (matched) {
-    return matched
+      ) ?? null
+    )
   }
 
   const defaultCountry = (
-    process.env.NEXT_PUBLIC_DEFAULT_REGION || "dk"
+    process.env.NEXT_PUBLIC_DEFAULT_REGION || "in"
   ).toLowerCase()
   return (
     regions.find((region) =>

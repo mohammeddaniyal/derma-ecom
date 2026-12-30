@@ -13,10 +13,10 @@ Prior repository documentation introduced cross-reference drift during Phase 3 (
 
 | Canonical ID | Topic | Canonical Classification (Phase 4) | Approval Status |
 | --- | --- | --- | --- |
-| **D-01** | Geography, Currency & Region | **Required before implementation** | **Pending Owner Approval** |
-| **D-02** | Payment Gateway & Payment Methods | **Required before implementation** | **Pending Owner Approval** |
-| **D-03** | Hosting & Deployment Architecture | **Required before implementation** | **Pending Owner Approval** |
-| **D-04** | Skincare Product Attributes & Catalog Structure | **Required before implementation** | **Pending Owner Approval** |
+| **D-01** | Geography, Currency & Region | **Required before implementation** | **Approved (India / `INR` domestic-only; international deferred)** |
+| **D-02** | Payment Gateway & Payment Methods | **Required before implementation** | **Deferred by Owner (Clean boundary retained; COD undecided)** |
+| **D-03** | Hosting & Deployment Architecture | **Required before implementation** | **Direction Approved (Lean cost-effective managed; exact stack pending)** |
+| **D-04** | Skincare Product Attributes & Catalog Structure | **Required before implementation** | **Pending Final Catalogue (Core-first architecture prepared)** |
 | **D-05** | Shipping & Fulfillment Model | **Can be decided during implementation** *(rules/slabs needed before Phase 4 shipping setup)* | **Pending Owner Approval** |
 | **D-06** | Transactional Email Provider | **Can be decided during implementation** *(needed before live checkout/auth email testing)* | **Pending Owner Approval** |
 | **D-07** | Media & Object Storage | **Can be decided during implementation** *(needed before real catalog media upload)* | **Pending Owner Approval** |
@@ -32,10 +32,8 @@ Prior repository documentation introduced cross-reference drift during Phase 3 (
 ### D-01 — Geography and Currency
 
 - **Classification:** **Required before implementation**
-- **Approval Status:** **Unconfirmed** (India is noted as a possible primary market, not yet confirmed)
-- **Current Repo Facts:** Seeded with 1 region (`Europe`), currency `EUR` (`USD` enabled on store), 7 EU countries (`dk, de, se, fr, es, it, gb`), and `NEXT_PUBLIC_DEFAULT_REGION=dk`. Both [`apps/backend/src/search/helpers/pricing.ts`](file:///Users/aitsmac/brother-store/apps/backend/src/search/helpers/pricing.ts) (`PRICE_CURRENCIES`) and [`apps/storefront/src/lib/search-client.ts`](file:///Users/aitsmac/brother-store/apps/storefront/src/lib/search-client.ts) (`SEARCH_PRICE_CURRENCIES`) hardcode `["eur", "usd"]`.
-- **Business Impact:** Determines target customer purchasing power, MRP/price points, payment methods (UPI/COD vs. Stripe/cards), shipping carriers, tax regime (GST vs. VAT/sales tax), and cosmetic regulatory compliance.
-- **Technical Impact:** Sets Medusa `Store.supported_currencies`, `Region`, `TaxRegion`, `NEXT_PUBLIC_DEFAULT_REGION`, `RegionStorePolicies`, and requires updating both `PRICE_CURRENCIES` / `SEARCH_PRICE_CURRENCIES` arrays + re-running search index migration (`medusa db:migrate-search`). Note: Medusa v2 stores currency amounts in major units (`convertToLocale` formats without `/100`), so `INR` / `USD` / `EUR` all work cleanly once prices are entered in major units.
+- **Approval Status:** **Approved (Phase 5)** — Primary launch market: **India (`IN`)**; domestic India only; primary currency: **`INR`**; international selling deferred.
+- **Technical Impact:** Sets Medusa `Store.supported_currencies` (`inr` default), `India` `Region` (`currency_code: "inr"`, `countries: ["in"]`), neutral `in` `TaxRegion`, `NEXT_PUBLIC_DEFAULT_REGION=in`, `PRICE_CURRENCIES` / `SEARCH_PRICE_CURRENCIES` (`["inr", "eur", "usd"]` with `inr` first), and re-running `medusa db:migrate:search`. Note: Medusa v2 stores currency amounts in major units (`convertToLocale` defaults to `en-IN` for `INR`).
 - **Realistic Alternatives:**
   1. **Single-Country Launch — India (`IN` / `INR`):** Launch solely in India (`country: "in"`, `currency: "inr"`), single region, single warehouse.
   2. **Single-Country Launch — US (`US` / `USD`) or UK/EU (`GBP`/`EUR`):** Launch in one Western domestic market.
@@ -318,10 +316,10 @@ Prior repository documentation introduced cross-reference drift during Phase 3 (
 
 | ID | Decision | Recommended Default (Subject to Approval) | Urgency | Owner Confirmation Needed |
 | --- | --- | --- | --- | --- |
-| **D-01** | Geography & Currency | Single primary country/currency (e.g., `India / INR` if India-focused) | **Before Implementation** | Primary launch country, currency, domestic vs. international |
-| **D-02** | Payment Gateway | **Razorpay + Medusa COD** (if India) or **Stripe** (if US/EU) | **Before Implementation** | Gateway choice, COD rules/limits, auto vs. manual capture |
-| **D-03** | Hosting Architecture | **Vercel + Medusa Cloud Launch (\$99/mo)** OR **Vercel + Lean Regional PaaS/Postgres/Upstash/R2** | **Before Implementation** | Budget tier, Cloud vs. self-hosted preference, domain |
-| **D-04** | Skincare Catalog Model | Core Medusa entities + tags (`skin`/`concern`) + structured `product.metadata` (0 custom tables) | **Before Implementation** | Categories, variants, mandatory vs. optional PDP attributes |
+| **D-01** | Geography & Currency | Single primary country/currency (`India / INR` domestic-only) | **Approved (India / `INR`)** | Implemented locally; cut over `Europe` removal pre-launch |
+| **D-02** | Payment Gateway | **Razorpay + Medusa COD** (when India PSP chosen) | **Deferred by Owner** | Gateway choice, COD rules/limits, auto vs. manual capture |
+| **D-03** | Hosting Architecture | **Vercel + Lean Regional PaaS + Managed Postgres + Upstash Redis + R2** (or **Medusa Cloud `Launch`**) | **Direction Approved (Lean Managed)** | Exact providers & monthly budget approval |
+| **D-04** | Skincare Catalog Model | Core Medusa entities + tags + candidate `product.metadata` (0 custom tables) | **Pending Final Catalogue** | Final SKUs, categories, variants, mandatory PDP attributes |
 | **D-05** | Shipping & Fulfillment | `manual_manual` + tiered free-shipping rule + **Shiprocket** (India) / manual dispatch Phase 1 | **During Implementation** | Warehouse city, rates, free-shipping threshold, SLA days |
 | **D-06** | Transactional Email | **Resend** (self-hosted, 3k/mo free) or **Medusa Cloud Email** | **During Implementation** | Provider choice, sender email/domain, Day-1 triggers |
 | **D-07** | Media & Object Storage | **Cloudflare R2** (`@medusajs/file-s3`) + Next.js `<Image>` optimization | **During Implementation** | Storage choice, whether PDP product videos are needed |
