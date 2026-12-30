@@ -11,6 +11,8 @@ import {
   resolveRegionCacheOnError,
 } from "../middleware-regions"
 import { groupLabelFacets } from "../label-facets"
+import { clampQuantity, getMaxOrderQuantity } from "../inventory"
+import { extractProductDetails } from "../product-details"
 
 test("getCheckoutStep infers address, delivery, or payment from cart state", () => {
   assert.equal(getCheckoutStep(null), "address")
@@ -270,4 +272,106 @@ test("groupLabelFacets splits prefixed skincare tags and orders them consistentl
   assert.equal(grouped[1].items[0].isRefined, true)
   assert.equal(grouped[2].items[0].label, "Daily")
   assert.equal(grouped[3].items[0].label, "AM")
+})
+
+test("getMaxOrderQuantity and clampQuantity respect inventory and line caps", () => {
+  assert.equal(getMaxOrderQuantity(undefined), 0)
+  assert.equal(
+    getMaxOrderQuantity({
+      manage_inventory: true,
+      allow_backorder: false,
+      inventory_quantity: 0,
+    } as never),
+    0
+  )
+  assert.equal(
+    getMaxOrderQuantity({
+      manage_inventory: true,
+      allow_backorder: false,
+      inventory_quantity: 3,
+    } as never),
+    3
+  )
+  assert.equal(
+    getMaxOrderQuantity({
+      manage_inventory: true,
+      allow_backorder: false,
+      inventory_quantity: 50,
+    } as never),
+    10
+  )
+  assert.equal(
+    getMaxOrderQuantity({
+      manage_inventory: false,
+      allow_backorder: false,
+      inventory_quantity: 0,
+    } as never),
+    10
+  )
+  assert.equal(
+    getMaxOrderQuantity({
+      manage_inventory: true,
+      allow_backorder: true,
+      inventory_quantity: 0,
+    } as never),
+    10
+  )
+
+  assert.equal(clampQuantity(0, 5), 1)
+  assert.equal(clampQuantity(8, 3), 3)
+  assert.equal(clampQuantity(Number.NaN, 5), 1)
+  assert.equal(clampQuantity(2.9, 5), 2)
+})
+
+test("extractProductDetails omits missing fields and parses verified skincare metadata and tags", () => {
+  const empty = extractProductDetails({
+    id: "prod_empty",
+    metadata: {},
+    tags: [],
+    material: null,
+    origin_country: null,
+    weight: null,
+  } as never)
+
+  assert.deepEqual(empty, {
+    skinTypes: [],
+    skinConcerns: [],
+    ingredients: null,
+    howToUse: null,
+    benefits: [],
+    warnings: null,
+    specifications: [],
+  })
+
+  const populated = extractProductDetails({
+    id: "prod_skin",
+    metadata: {
+      skin_type: "Oily, Combination",
+      inci: "Aqua, Glycerin",
+      how_to_use: "Apply twice daily.",
+      benefits: ["Hydration", "Gentle cleansing"],
+      warnings: "For external use only.",
+      net_quantity: "100 ml",
+      shelf_life: "24 months",
+    },
+    tags: [
+      { value: "Skin Type:Sensitive" },
+      { value: "Concern:Dryness" },
+    ],
+    origin_country: "India",
+    weight: 120,
+  } as never)
+
+  assert.deepEqual(populated.skinTypes, ["Oily", "Combination", "Sensitive"])
+  assert.deepEqual(populated.skinConcerns, ["Dryness"])
+  assert.equal(populated.ingredients, "Aqua, Glycerin")
+  assert.equal(populated.howToUse, "Apply twice daily.")
+  assert.deepEqual(populated.benefits, ["Hydration", "Gentle cleansing"])
+  assert.equal(populated.warnings, "For external use only.")
+  assert.deepEqual(populated.specifications, [
+    { label: "Net quantity", value: "100 ml" },
+    { label: "Shelf life", value: "24 months" },
+    { label: "Country of origin", value: "India" },
+    { label: "Weight", value: "120 g" },
+  ])
 })
