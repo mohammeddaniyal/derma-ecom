@@ -1,11 +1,15 @@
 "use client"
 
 import type { Hit } from "instantsearch.js"
-import { useHits, useInstantSearch } from "react-instantsearch"
+import {
+  useClearRefinements,
+  useHits,
+  useInstantSearch,
+} from "react-instantsearch"
 
 import useSearchSettled from "@lib/hooks/use-search-settled"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
-import { Text } from "@modules/common/components/ui"
+import { buttonClassName } from "@modules/common/components/ui"
 import Thumbnail from "@modules/products/components/thumbnail"
 import SkeletonProductGrid from "@modules/skeletons/templates/skeleton-product-grid"
 import SearchPagination from "./pagination"
@@ -26,61 +30,113 @@ type StoreHitsProps = {
 
 const StoreHits = ({ hitsPerPage, currencyCode }: StoreHitsProps) => {
   const { items } = useHits<ProductHit>()
-  const { status, error, indexUiState, results } = useInstantSearch()
+  const { status, error, indexUiState, results, refresh } = useInstantSearch()
+  const { canRefine: canClearFilters, refine: clearFilters } =
+    useClearRefinements({ excludedAttributes: [] })
   const { isSearching, hasNoResultsYet } = useSearchSettled()
 
   const { page, ...refinements } = indexUiState
   const currentPage = (page ?? 1) - 1
   const settledPage = results?.page ?? currentPage
   const hasQuery = Boolean(refinements.query || Object.keys(refinements).length)
-  const isPagingOnly = currentPage !== settledPage && (!hasQuery || items.length > 0)
+  const isPagingOnly =
+    currentPage !== settledPage && (!hasQuery || items.length > 0)
 
   const showSkeleton = hasNoResultsYet || (isSearching && isPagingOnly)
+  const resultCount = results?.nbHits
 
   if (status === "error") {
     return (
-      <Text
-        className="py-16 text-center text-ui-fg-error"
+      <div
+        role="alert"
+        className="flex flex-col items-center gap-3 rounded-lg border border-status-error-border bg-status-error-bg px-6 py-12 text-center"
         data-testid="products-error"
       >
-        Couldn&apos;t load products
-        {error?.message ? `: ${error.message}` : "."}
-      </Text>
+        <p className="font-display text-base font-semibold text-status-error-fg">
+          Unable to load products
+        </p>
+        <p className="max-w-md text-sm text-ink-secondary">
+          {error?.message
+            ? error.message
+            : "Please try again in a moment."}
+        </p>
+        <button
+          type="button"
+          onClick={() => refresh()}
+          className={buttonClassName({ variant: "secondary", size: "medium" })}
+        >
+          Try again
+        </button>
+      </div>
     )
   }
 
   return (
     <>
+      {!showSkeleton && typeof resultCount === "number" && (
+        <p
+          aria-live="polite"
+          className="mb-4 text-xs text-ink-muted tabular-nums"
+          data-testid="store-results-count"
+        >
+          {resultCount} {resultCount === 1 ? "product" : "products"}
+        </p>
+      )}
+
       {showSkeleton ? (
         <SkeletonProductGrid numberOfProducts={hitsPerPage} />
       ) : !items.length ? (
-        <Text
-          className="py-16 text-center text-ui-fg-subtle"
+        <div
+          className="flex flex-col items-center gap-4 rounded-lg border border-line bg-surface px-6 py-16 text-center"
           data-testid="no-products"
         >
-          No products matched these filters.
-        </Text>
+          <p className="font-display text-base font-semibold text-ink">
+            No matching products
+          </p>
+          <p className="max-w-sm text-sm text-ink-secondary">
+            Try adjusting your search or clearing active filters to see more
+            items.
+          </p>
+          {canClearFilters && (
+            <button
+              type="button"
+              onClick={clearFilters}
+              className={buttonClassName({
+                variant: "accent",
+                size: "medium",
+              })}
+              data-testid="empty-clear-filters"
+            >
+              Clear search &amp; filters
+            </button>
+          )}
+        </div>
       ) : (
         <ul
-          className="grid grid-cols-2 w-full small:grid-cols-3 medium:grid-cols-4 gap-x-6 gap-y-8"
+          className="grid w-full grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-5 md:grid-cols-3 xl:grid-cols-4"
           data-testid="products-list"
         >
-          {items.map((hit) =>
+          {items.map((hit, index) =>
             hit.handle ? (
               <li key={hit.objectID}>
                 <LocalizedClientLink
                   href={`/products/${hit.handle}`}
-                  className="group"
+                  className="group block rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
                 >
-                  <div data-testid="product-wrapper">
-                    <Thumbnail thumbnail={hit.thumbnail} size="full" />
-                    <div className="flex txt-compact-medium mt-4 justify-between">
-                      <Text
-                        className="text-ui-fg-subtle"
+                  <div data-testid="product-wrapper" className="flex flex-col">
+                    <Thumbnail
+                      thumbnail={hit.thumbnail}
+                      alt={hit.title ?? ""}
+                      size="full"
+                      priority={index < 4}
+                    />
+                    <div className="mt-3 flex flex-col gap-1">
+                      <p
+                        className="text-sm font-medium leading-5 text-ink line-clamp-2 transition-colors group-hover:text-accent"
                         data-testid="product-title"
                       >
                         {hit.title}
-                      </Text>
+                      </p>
                       <HitPrice hit={hit} currencyCode={currencyCode} />
                     </div>
                   </div>

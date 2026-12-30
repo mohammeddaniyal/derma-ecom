@@ -1,7 +1,7 @@
 "use client"
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
-import { useCallback, useMemo } from "react"
+import { useCallback, useId, useMemo } from "react"
 
 import {
   OPTION_VALUE_QUERY_KEY,
@@ -17,6 +17,12 @@ type RefinementListProps = {
   "data-testid"?: string
 }
 
+const MOBILE_SORT_OPTIONS: { value: SortOptions; label: string }[] = [
+  { value: "created_at", label: "Latest Arrivals" },
+  { value: "price_asc", label: "Price: Low → High" },
+  { value: "price_desc", label: "Price: High → Low" },
+]
+
 const RefinementList = ({
   sortBy,
   hideOptionsPicker = false,
@@ -25,6 +31,7 @@ const RefinementList = ({
   const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()
+  const mobileSortId = useId()
 
   const updateQueryParams = useCallback(
     (updater: (params: URLSearchParams) => void) => {
@@ -64,19 +71,46 @@ const RefinementList = ({
     })
 
   return (
-    <div className="flex flex-col gap-12 py-4 mb-8 small:px-0 pl-6 small:min-w-[250px] small:ml-[1.675rem]">
-      <SortProducts
-        sortBy={sortBy}
-        setQueryParams={setQueryParams}
-        data-testid={dataTestId}
-      />
-      {!hideOptionsPicker && (
-        <OptionsPicker
-          selectedValueIds={selectedOptionValueIds}
-          setOptionValueIds={setOptionValueIds}
+    <aside
+      aria-label="Product sorting and filters"
+      className="w-full lg:sticky lg:top-20 lg:w-[240px] lg:shrink-0"
+    >
+      <div className="mb-4 flex items-center gap-3 lg:hidden">
+        <label
+          htmlFor={mobileSortId}
+          className="shrink-0 text-xs font-semibold uppercase tracking-[0.06em] text-ink-muted"
+        >
+          Sort by
+        </label>
+        <select
+          id={mobileSortId}
+          name="sortBy"
+          value={sortBy}
+          onChange={(event) => setQueryParams("sortBy", event.target.value)}
+          className="h-11 flex-1 rounded-md border border-line-strong/70 bg-canvas px-3 text-base text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:text-sm"
+        >
+          {MOBILE_SORT_OPTIONS.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <div className="hidden lg:flex lg:flex-col lg:gap-7">
+        <SortProducts
+          sortBy={sortBy}
+          setQueryParams={setQueryParams}
+          data-testid={dataTestId}
         />
-      )}
-    </div>
+        {!hideOptionsPicker && (
+          <OptionsPicker
+            selectedValueIds={selectedOptionValueIds}
+            setOptionValueIds={setOptionValueIds}
+          />
+        )}
+      </div>
+    </aside>
   )
 }
 

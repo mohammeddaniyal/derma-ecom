@@ -1,6 +1,8 @@
 import { listProductsWithSort } from "@lib/data/products"
 import { getRegion } from "@lib/data/regions"
 import { OptionValueIds } from "@lib/util/product-option-filters"
+import LocalizedClientLink from "@modules/common/components/localized-client-link"
+import { buttonClassName } from "@modules/common/components/ui"
 import ProductPreview from "@modules/products/components/product-preview"
 import { Pagination } from "@modules/store/components/pagination"
 import { SortOptions } from "@modules/store/components/refinement-list/sort-products"
@@ -33,7 +35,7 @@ export default async function PaginatedProducts({
   optionValueIds?: OptionValueIds
 }) {
   const queryParams: PaginatedProductsParams = {
-    limit: 12,
+    limit: PRODUCT_LIMIT,
   }
 
   if (collectionId) {
@@ -70,19 +72,49 @@ export default async function PaginatedProducts({
 
   const totalPages = Math.ceil(count / PRODUCT_LIMIT)
 
+  if (!products.length) {
+    return (
+      <div
+        className="flex flex-col items-center gap-4 rounded-lg border border-line bg-surface px-6 py-16 text-center"
+        data-testid="no-products"
+      >
+        <p className="font-display text-base font-semibold text-ink">
+          No products found
+        </p>
+        <p className="max-w-sm text-sm text-ink-secondary">
+          There are currently no products matching this view.
+        </p>
+        <LocalizedClientLink
+          href="/store"
+          className={buttonClassName({ variant: "secondary", size: "medium" })}
+        >
+          Browse all products
+        </LocalizedClientLink>
+      </div>
+    )
+  }
+
   return (
     <>
+      <p
+        aria-live="polite"
+        className="mb-4 text-xs text-ink-muted tabular-nums"
+      >
+        {count} {count === 1 ? "product" : "products"}
+      </p>
       <ul
-        className="grid grid-cols-2 w-full small:grid-cols-3 medium:grid-cols-4 gap-x-6 gap-y-8"
+        className="grid w-full grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-5 md:grid-cols-3 xl:grid-cols-4"
         data-testid="products-list"
       >
-        {products.map((p) => {
-          return (
-            <li key={p.id}>
-              <ProductPreview product={p} region={region} />
-            </li>
-          )
-        })}
+        {products.map((p, index) => (
+          <li key={p.id}>
+            <ProductPreview
+              product={p}
+              region={region}
+              priority={index < 4}
+            />
+          </li>
+        ))}
       </ul>
       {totalPages > 1 && (
         <Pagination

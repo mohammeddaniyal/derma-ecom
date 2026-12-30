@@ -84,7 +84,9 @@ const ImageOrPlaceholder = ({
       alt={alt ?? ""}
       className={clx(
         "absolute inset-0 object-center",
-        fit === "contain" ? "object-contain p-2 sm:p-3" : "object-cover"
+        fit === "contain"
+          ? "object-contain p-2 sm:p-3 mix-blend-multiply"
+          : "object-cover"
       )}
       draggable={false}
       quality={75}

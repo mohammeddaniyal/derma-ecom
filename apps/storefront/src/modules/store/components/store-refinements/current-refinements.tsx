@@ -15,11 +15,6 @@ type Refinement = ReturnType<
   typeof useCurrentRefinements
 >["items"][number]["refinements"][number]
 
-/**
- * What a single refinement reads as on its chip. The raw label is the facet
- * value, which is the option's `Size:M` form for options and a bare `true` for
- * the on-sale toggle — neither says what it filters on out of context.
- */
 function refinementLabel(refinement: Refinement, currencyCode: string) {
   const { attribute, label, value, operator } = refinement
 
@@ -54,17 +49,19 @@ function refinementLabel(refinement: Refinement, currencyCode: string) {
   }
 
   if (attribute === LABELS_ATTRIBUTE) {
-    return `Label: ${label}`
+    const text = String(label)
+    const separator = text.indexOf(":")
+    if (separator > 0 && separator < text.length - 1) {
+      return `${text.slice(0, separator).trim()}: ${text
+        .slice(separator + 1)
+        .trim()}`
+    }
+    return `Tag: ${text}`
   }
 
   return label
 }
 
-/**
- * Every active refinement as a chip that drops it, above the filters that set
- * them. The free-text query is excluded by the connector's own defaults, so
- * only what the sidebar controls shows up here.
- */
 const CurrentRefinements = ({ currencyCode }: { currencyCode: string }) => {
   const { items, refine } = useCurrentRefinements()
   const { canRefine: canClearAll, refine: clearAll } = useClearRefinements()
@@ -76,15 +73,16 @@ const CurrentRefinements = ({ currencyCode }: { currencyCode: string }) => {
   }
 
   return (
-    <div className="flex flex-col gap-y-3" data-testid="current-refinements">
-      <div className="flex items-center justify-between gap-x-2 pr-6">
-        <span className="txt-compact-small-plus text-ui-fg-subtle">
+    <div className="flex flex-col gap-y-2.5" data-testid="current-refinements">
+      <div className="flex items-center justify-between gap-x-2">
+        <span className="text-xs font-semibold uppercase tracking-[0.06em] text-ink-muted">
           Applied filters
         </span>
         {canClearAll && (
           <button
+            type="button"
             onClick={clearAll}
-            className="txt-compact-small-plus text-ui-fg-interactive hover:text-ui-fg-interactive-hover"
+            className="inline-flex min-h-[36px] items-center text-xs font-medium text-accent hover:text-accent-hover underline-offset-4 hover:underline"
             data-testid="clear-refinements"
           >
             Clear all
@@ -92,7 +90,7 @@ const CurrentRefinements = ({ currencyCode }: { currencyCode: string }) => {
         )}
       </div>
 
-      <ul className="flex flex-wrap gap-2 pr-6">
+      <ul className="flex flex-wrap gap-2">
         {refinements.map((refinement) => {
           const label = refinementLabel(refinement, currencyCode)
 
@@ -103,13 +101,14 @@ const CurrentRefinements = ({ currencyCode }: { currencyCode: string }) => {
               }`}
             >
               <button
+                type="button"
                 onClick={() => refine(refinement)}
                 aria-label={`Remove filter ${label}`}
-                className="border-ui-border-interactive text-ui-fg-base border text-small-regular h-8 rounded-rounded px-3 flex items-center gap-x-1.5 transition-colors duration-150 hover:bg-ui-bg-base-hover"
+                className="inline-flex min-h-[36px] items-center gap-x-1.5 rounded-full border border-accent/30 bg-accent-tint px-3 text-xs font-medium text-accent-ink transition-colors hover:border-accent hover:bg-accent-tint/80"
                 data-testid="remove-refinement"
               >
-                {label}
-                <XMarkMini className="text-ui-fg-muted" />
+                <span>{label}</span>
+                <XMarkMini aria-hidden="true" className="h-3.5 w-3.5" />
               </button>
             </li>
           )

@@ -3,6 +3,8 @@ import { notFound } from "next/navigation"
 
 import { listProducts } from "@lib/data/products"
 import { getRegion } from "@lib/data/regions"
+import LocalizedClientLink from "@modules/common/components/localized-client-link"
+import { buttonClassName } from "@modules/common/components/ui"
 import ProductPreview from "@modules/products/components/product-preview"
 import SearchForm from "@modules/search/components/search-form"
 
@@ -41,28 +43,53 @@ export default async function SearchPage(props: Props) {
     : { response: { products: [], count: 0 } }
 
   return (
-    <div className="content-container py-6" data-testid="search-container">
-      <h1 className="text-2xl-semi mb-6">
+    <div
+      className="content-container py-8 md:py-10"
+      data-testid="search-container"
+    >
+      <h1 className="font-display mb-6 text-2xl font-semibold tracking-[-0.01em] text-ink md:text-[32px]">
         {query ? `Search results for "${query}"` : "Search"}
       </h1>
-      <SearchForm countryCode={countryCode} defaultValue={query} className="mb-8 max-w-xl" />
+      <SearchForm
+        countryCode={countryCode}
+        defaultValue={query}
+        className="mb-8 max-w-xl"
+      />
       {query && (
-        <p className="text-small-regular text-ui-fg-subtle mb-6">
+        <p
+          aria-live="polite"
+          className="mb-5 text-xs text-ink-muted tabular-nums"
+        >
           {response.count} {response.count === 1 ? "product" : "products"} found
         </p>
       )}
       {query && response.products.length === 0 ? (
-        <p className="text-ui-fg-subtle">
-          No products match your search. Try a different keyword.
-        </p>
+        <div className="flex flex-col items-center gap-4 rounded-lg border border-line bg-surface px-6 py-16 text-center">
+          <p className="font-display text-base font-semibold text-ink">
+            No products matched &ldquo;{query}&rdquo;
+          </p>
+          <p className="max-w-sm text-sm text-ink-secondary">
+            Try a different keyword or browse the full catalogue.
+          </p>
+          <LocalizedClientLink
+            href="/store"
+            className={buttonClassName({ variant: "accent", size: "medium" })}
+          >
+            Browse all products
+          </LocalizedClientLink>
+        </div>
       ) : (
         <ul
-          className="grid grid-cols-2 w-full small:grid-cols-3 medium:grid-cols-4 gap-x-6 gap-y-8"
+          className="grid w-full grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-5 md:grid-cols-3 xl:grid-cols-4"
           data-testid="search-results"
         >
-          {response.products.map((product) => (
+          {response.products.map((product, index) => (
             <li key={product.id}>
-              <ProductPreview product={product} region={region} />
+              <ProductPreview
+                product={product}
+                region={region}
+                priority={index < 4}
+              />
             </li>
           ))}
         </ul>

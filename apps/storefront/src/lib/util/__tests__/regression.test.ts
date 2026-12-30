@@ -10,6 +10,7 @@ import {
   fetchRegionsWithRetry,
   resolveRegionCacheOnError,
 } from "../middleware-regions"
+import { groupLabelFacets } from "../label-facets"
 
 test("getCheckoutStep infers address, delivery, or payment from cart state", () => {
   assert.equal(getCheckoutStep(null), "address")
@@ -230,4 +231,43 @@ test("resolveRegionCacheOnError preserves cached regions and never fabricates a 
     () => resolveRegionCacheOnError(new Map(), err),
     (thrown: unknown) => thrown === err
   )
+})
+
+test("groupLabelFacets returns empty array when no product tags exist", () => {
+  assert.deepEqual(groupLabelFacets([]), [])
+})
+
+test("groupLabelFacets splits prefixed skincare tags and orders them consistently", () => {
+  const grouped = groupLabelFacets([
+    { label: "Daily", value: "Daily", count: 2, isRefined: false },
+    {
+      label: "Concern:Hydration",
+      value: "Concern:Hydration",
+      count: 3,
+      isRefined: true,
+    },
+    {
+      label: "Skin Type:Dry",
+      value: "Skin Type:Dry",
+      count: 4,
+      isRefined: false,
+    },
+    {
+      label: "Routine:AM",
+      value: "Routine:AM",
+      count: 1,
+      isRefined: false,
+    },
+  ])
+
+  assert.deepEqual(
+    grouped.map((g) => g.title),
+    ["Skin Type", "Concern", "Tags", "Routine"]
+  )
+  assert.equal(grouped[0].items[0].label, "Dry")
+  assert.equal(grouped[0].items[0].value, "Skin Type:Dry")
+  assert.equal(grouped[1].items[0].label, "Hydration")
+  assert.equal(grouped[1].items[0].isRefined, true)
+  assert.equal(grouped[2].items[0].label, "Daily")
+  assert.equal(grouped[3].items[0].label, "AM")
 })

@@ -1,4 +1,4 @@
-import { clx } from "@modules/common/components/ui"
+import { buttonClassName, clx } from "@modules/common/components/ui"
 
 type SearchFormProps = {
   countryCode: string
@@ -7,12 +7,16 @@ type SearchFormProps = {
 }
 
 /** Plain GET form so search works without JavaScript and for browser agents. */
-const SearchForm = ({ countryCode, defaultValue, className }: SearchFormProps) => (
+const SearchForm = ({
+  countryCode,
+  defaultValue,
+  className,
+}: SearchFormProps) => (
   <form
     role="search"
     method="get"
     action={`/${countryCode}/search`}
-    className={clx("flex gap-2", className)}
+    className={clx("flex items-center gap-2", className)}
     {...{
       toolname: "search_products",
       tooldescription: "Search the store's products by keyword",
@@ -27,11 +31,11 @@ const SearchForm = ({ countryCode, defaultValue, className }: SearchFormProps) =
       name="q"
       defaultValue={defaultValue}
       placeholder="Search products"
-      className="flex-1 h-10 px-4 border rounded-md border-ui-border-base bg-ui-bg-field txt-compact-medium"
+      className="h-12 flex-1 rounded-md border border-line-strong/70 bg-canvas px-4 text-base text-ink outline-none placeholder:text-ink-muted focus:border-accent focus:ring-2 focus:ring-accent/20 sm:text-sm"
     />
     <button
       type="submit"
-      className="h-10 px-4 rounded-md bg-black text-white hover:bg-gray-800"
+      className={buttonClassName({ variant: "accent", size: "large" })}
     >
       Search
     </button>

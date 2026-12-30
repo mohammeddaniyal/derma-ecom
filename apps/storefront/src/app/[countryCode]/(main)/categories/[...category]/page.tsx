@@ -2,7 +2,7 @@ import { Metadata } from "next"
 import { notFound } from "next/navigation"
 
 import { getCategoryByHandle } from "@lib/data/categories"
-import { STORE_NAME } from "@lib/util/site"
+import { getSiteOrigin, STORE_NAME } from "@lib/util/site"
 import CategoryTemplate from "@modules/categories/templates"
 import { SortOptions } from "@modules/store/components/refinement-list/sort-products"
 import { parseOptionValueIds } from "@lib/util/product-option-filters"
@@ -21,17 +21,19 @@ type Props = {
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const params = await props.params
   try {
-    const productCategory = await getCategoryByHandle(params.category)
+    const [productCategory, origin] = await Promise.all([
+      getCategoryByHandle(params.category),
+      getSiteOrigin(),
+    ])
 
     const title = productCategory.name
-
     const description = productCategory.description ?? `${title} category.`
 
     return {
       title: `${title} | ${STORE_NAME}`,
       description,
       alternates: {
-        canonical: `${params.category.join("/")}`,
+        canonical: `${origin}/${params.countryCode}/categories/${params.category.join("/")}`,
       },
     }
   } catch {

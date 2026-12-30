@@ -29,16 +29,26 @@ const SortProducts = ({ currencyCode }: { currencyCode: string }) => {
   )
 }
 
-const StoreRefinements = ({ currencyCode }: { currencyCode: string }) => {
+const StoreRefinements = ({
+  currencyCode,
+  showSort = true,
+}: {
+  currencyCode: string
+  showSort?: boolean
+}) => {
   return (
-    <div className="flex flex-col gap-12 py-4 mb-8 small:px-0 pl-6 small:w-[250px] small:shrink-0 small:ml-[1.675rem]">
-      <SortProducts currencyCode={currencyCode} />
+    <div className="flex flex-col gap-7">
+      {showSort && <SortProducts currencyCode={currencyCode} />}
       <CurrentRefinements currencyCode={currencyCode} />
+      <RefinementGroup attribute={CATEGORY_ATTRIBUTE} title="Category" />
+      <RefinementGroup
+        attribute={LABELS_ATTRIBUTE}
+        title="Tags"
+        groupByPrefix
+      />
       <OptionRefinements />
       <PriceRange currencyCode={currencyCode} />
       <OnSaleToggle currencyCode={currencyCode} />
-      <RefinementGroup attribute={CATEGORY_ATTRIBUTE} title="Category" />
-      <RefinementGroup attribute={LABELS_ATTRIBUTE} title="Labels" />
     </div>
   )
 }
