@@ -13,29 +13,27 @@ const DEBOUNCE_MS = 250
  */
 const StoreSearchBox = () => {
   const timer = useRef<number | undefined>(undefined)
+  const [draftInput, setDraftInput] = useState<string | null>(null)
 
   const queryHook = useCallback(
     (nextQuery: string, search: (value: string) => void) => {
       window.clearTimeout(timer.current)
-      timer.current = window.setTimeout(() => search(nextQuery), DEBOUNCE_MS)
+      timer.current = window.setTimeout(() => {
+        search(nextQuery)
+        setDraftInput(null)
+      }, DEBOUNCE_MS)
     },
     []
   )
 
   const { query, refine } = useSearchBox({ queryHook })
-  const [inputValue, setInputValue] = useState(query)
+  const inputValue = draftInput ?? query
 
   useEffect(() => () => window.clearTimeout(timer.current), [])
 
-  // Follow the query when it changes elsewhere — cleared with the filters, or
-  // arriving from the URL on load, which `routing` restores after mount.
-  useEffect(() => {
-    setInputValue(query)
-  }, [query])
-
   const clear = () => {
     window.clearTimeout(timer.current)
-    setInputValue("")
+    setDraftInput(null)
     refine("")
   }
 
@@ -46,8 +44,9 @@ const StoreSearchBox = () => {
         type="search"
         value={inputValue}
         onChange={(event) => {
-          setInputValue(event.target.value)
-          refine(event.target.value)
+          const next = event.target.value
+          setDraftInput(next)
+          refine(next)
         }}
         placeholder="Search products"
         aria-label="Search products"

@@ -1,7 +1,6 @@
 "use client"
 
 import type { Hit } from "instantsearch.js"
-import { useEffect, useRef } from "react"
 import { useHits, useInstantSearch } from "react-instantsearch"
 
 import useSearchSettled from "@lib/hooks/use-search-settled"
@@ -27,24 +26,14 @@ type StoreHitsProps = {
 
 const StoreHits = ({ hitsPerPage, currencyCode }: StoreHitsProps) => {
   const { items } = useHits<ProductHit>()
-  const { status, error, indexUiState } = useInstantSearch()
+  const { status, error, indexUiState, results } = useInstantSearch()
   const { isSearching, hasNoResultsYet } = useSearchSettled()
 
   const { page, ...refinements } = indexUiState
-  const currentPage = page ?? 1
-  const refinementKey = JSON.stringify(refinements)
-
-  const settled = useRef({ page: currentPage, refinementKey })
-
-  useEffect(() => {
-    if (!isSearching) {
-      settled.current = { page: currentPage, refinementKey }
-    }
-  }, [isSearching, currentPage, refinementKey])
-
-  const isPagingOnly =
-    refinementKey === settled.current.refinementKey &&
-    currentPage !== settled.current.page
+  const currentPage = (page ?? 1) - 1
+  const settledPage = results?.page ?? currentPage
+  const hasQuery = Boolean(refinements.query || Object.keys(refinements).length)
+  const isPagingOnly = currentPage !== settledPage && (!hasQuery || items.length > 0)
 
   const showSkeleton = hasNoResultsYet || (isSearching && isPagingOnly)
 

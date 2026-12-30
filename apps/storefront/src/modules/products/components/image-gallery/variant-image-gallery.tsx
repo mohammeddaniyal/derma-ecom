@@ -2,8 +2,10 @@
 
 import { HttpTypes } from "@medusajs/types"
 import { useSearchParams } from "next/navigation"
-import { useEffect, useMemo, useState } from "react"
+import { useMemo, useSyncExternalStore } from "react"
 import ImageGallery from "."
+
+const emptySubscribe = () => () => {}
 
 const getImagesForVariant = (
   product: HttpTypes.StoreProduct,
@@ -32,9 +34,11 @@ const VariantImageGallery = ({
   product: HttpTypes.StoreProduct
 }) => {
   const searchParams = useSearchParams()
-  const [isMounted, setIsMounted] = useState(false)
-
-  useEffect(() => setIsMounted(true), [])
+  const isMounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  )
 
   const variantId = isMounted ? searchParams.get("v_id") ?? undefined : undefined
   const images = useMemo(

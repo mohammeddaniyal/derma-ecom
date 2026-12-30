@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useActionState, useEffect, useMemo } from "react"
+import React, { useActionState, useMemo } from "react"
 
 import Input from "@modules/common/components/input"
 import NativeSelect from "@modules/common/components/native-select"
@@ -49,17 +49,23 @@ const ProfileBillingAddress: React.FC<MyInformationProps> = ({
   }
 
   const [state, formAction] = useActionState(
-    billingAddress ? updateCustomerAddress : addCustomerAddress,
+    async (
+      prevState: Record<string, unknown>,
+      formData: FormData
+    ) => {
+      const action = billingAddress ? updateCustomerAddress : addCustomerAddress
+      const result = await action(prevState, formData)
+      if (result.success) {
+        setSuccessState(true)
+      }
+      return result
+    },
     initialState
   )
 
   const clearState = () => {
     setSuccessState(false)
   }
-
-  useEffect(() => {
-    setSuccessState(!!state.success)
-  }, [state])
 
   const currentInfo = useMemo(() => {
     if (!billingAddress) {

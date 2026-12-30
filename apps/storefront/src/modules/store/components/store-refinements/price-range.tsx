@@ -1,7 +1,7 @@
 "use client"
 
 import * as Slider from "@radix-ui/react-slider"
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { useRange } from "react-instantsearch"
 
 import { indexedCurrency, priceAttribute } from "@lib/search-client"
@@ -38,13 +38,8 @@ const PriceRange = ({ currencyCode }: { currencyCode: string }) => {
   const from = Number.isFinite(start[0]) ? (start[0] as number) : min
   const to = Number.isFinite(start[1]) ? (start[1] as number) : max
 
-  const [value, setValue] = useState<number[]>([from, to])
-
-  // Follow the refinement when it changes elsewhere — clearing all filters, or
-  // a bound arriving from the URL on load.
-  useEffect(() => {
-    setValue([from, to])
-  }, [from, to])
+  const [draftValue, setDraftValue] = useState<number[] | null>(null)
+  const value = draftValue ?? [from, to]
 
   // No stats yet, or every product costs the same: nothing to slide between.
   if (!canRefine || min >= max) {
@@ -63,10 +58,13 @@ const PriceRange = ({ currencyCode }: { currencyCode: string }) => {
           max={max}
           step={1}
           minStepsBetweenThumbs={0}
-          onValueChange={setValue}
+          onValueChange={setDraftValue}
           // Only refine when the thumb is released, so dragging doesn't fire a
           // search per pixel.
-          onValueCommit={(committed) => refine([committed[0], committed[1]])}
+          onValueCommit={(committed) => {
+            setDraftValue(null)
+            refine([committed[0], committed[1]])
+          }}
           aria-label="Price range"
           data-testid="price-range"
         >

@@ -2,6 +2,7 @@
 import { RadioGroup } from "@headlessui/react"
 import { getPaymentInfo, isStripeLike } from "@lib/constants"
 import { initiatePaymentSession } from "@lib/data/cart"
+import { resolveCheckoutStep } from "@lib/util/checkout"
 import { CheckCircleSolid, CreditCard } from "@medusajs/icons"
 import ErrorMessage from "@modules/checkout/components/error-message"
 import PaymentContainer, {
@@ -17,7 +18,7 @@ import {
 } from "@modules/common/components/ui"
 import { HttpTypes } from "@medusajs/types"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useState } from "react"
 
 const Payment = ({
   cart,
@@ -41,7 +42,7 @@ const Payment = ({
   const router = useRouter()
   const pathname = usePathname()
 
-  const isOpen = searchParams.get("step") === "payment"
+  const isOpen = resolveCheckoutStep(searchParams.get("step"), cart) === "payment"
 
   const setPaymentMethod = async (method: string) => {
     setError(null)
@@ -71,12 +72,14 @@ const Payment = ({
   )
 
   const handleEdit = () => {
+    setError(null)
     router.push(pathname + "?" + createQueryString("step", "payment"), {
       scroll: false,
     })
   }
 
   const handleSubmit = async () => {
+    setError(null)
     setIsLoading(true)
     try {
       const shouldInputPaymentDetails =
@@ -105,10 +108,6 @@ const Payment = ({
       setIsLoading(false)
     }
   }
-
-  useEffect(() => {
-    setError(null)
-  }, [isOpen])
 
   return (
     <div className="bg-white">

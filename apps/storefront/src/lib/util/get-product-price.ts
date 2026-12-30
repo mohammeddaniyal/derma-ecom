@@ -14,7 +14,7 @@ type VariantWithPrice = HttpTypes.StoreProductVariant & {
 }
 
 export const getPricesForVariant = (variant: VariantWithPrice) => {
-  if (!variant?.calculated_price?.calculated_amount) {
+  if (variant?.calculated_price?.calculated_amount == null) {
     return null
   }
 
@@ -55,7 +55,7 @@ export function getProductPrice({
     }
 
     const cheapestVariant = (product.variants as VariantWithPrice[])
-      .filter((v) => !!v.calculated_price)
+      .filter((v) => v.calculated_price?.calculated_amount != null)
       .sort((a, b) => {
         return (
           (a.calculated_price?.calculated_amount ?? 0) -

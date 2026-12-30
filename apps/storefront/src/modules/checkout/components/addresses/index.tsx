@@ -1,6 +1,7 @@
 "use client"
 import { setAddresses } from "@lib/data/cart"
 import useToggleState from "@lib/hooks/use-toggle-state"
+import { resolveCheckoutStep } from "@lib/util/checkout"
 import compareAddresses from "@lib/util/compare-addresses"
 import { CheckCircleSolid } from "@medusajs/icons"
 import { HttpTypes } from "@medusajs/types"
@@ -25,7 +26,7 @@ const Addresses = ({
   const router = useRouter()
   const pathname = usePathname()
 
-  const isOpen = searchParams.get("step") === "address"
+  const isOpen = resolveCheckoutStep(searchParams.get("step"), cart) === "address"
 
   const { state: sameAsBilling, toggle: toggleSameAsBilling } = useToggleState(
     cart?.shipping_address && cart?.billing_address
@@ -65,6 +66,7 @@ const Addresses = ({
         <form action={formAction}>
           <div className="pb-8">
             <ShippingAddress
+              key={`${cart?.id ?? "none"}:${cart?.shipping_address?.address_1 ?? ""}:${cart?.email ?? ""}:${customer?.email ?? ""}`}
               customer={customer}
               checked={sameAsBilling}
               onChange={toggleSameAsBilling}

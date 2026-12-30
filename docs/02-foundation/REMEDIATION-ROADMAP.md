@@ -8,11 +8,11 @@
 
 ## Priority Matrix Overview
 
-| Priority | Theme | Timing |
-| --- | --- | --- |
-| **P0 (Blocker)** | Node.js alignment, TypeScript failures + removing `ignoreBuildErrors: true`, ESLint errors, broken cart/checkout/auth-link defects | **Phase 3 (Before commerce config & redesign)** |
-| **P1 (High)** | React Hook warnings (`set-state-in-effect`, `refs`, `exhaustive-deps`), account profile stubs (`ProfileEmail`, `ProfilePassword`), order/cart edge cases, critical-flow tests, image optimization, region cache | **Phase 3–4 (Before feature/UI launch)** |
-| **P2 (Medium)** | Legacy Medusa v1 onboarding references, unused `pg` dependency, missing `apps/storefront/.env.template`, browser-side Server Action call in `sdk.client.fetch`, Redis wiring for multi-worker production, UCP/payment-SDK pruning | **Phase 4–5 (Infrastructure & polish)** |
+| Priority | Theme | Timing | Phase 3 Status |
+| --- | --- | --- | --- |
+| **P0 (Blocker)** | Node.js alignment, TypeScript failures + removing `ignoreBuildErrors: true`, ESLint errors, broken cart/checkout/auth-link defects | **Phase 3 (Before commerce config & redesign)** | **Completed** (node `v22.24.0` via `.nvmrc` for nvm/scripts; see PATH note) |
+| **P1 (High)** | React Hook warnings (`set-state-in-effect`, `refs`, `exhaustive-deps`), account profile stubs (`ProfileEmail`, `ProfilePassword`), order/cart edge cases, critical-flow tests, image optimization, region cache | **Phase 3–4 (Before feature/UI launch)** | **Mostly Completed** (`ProfilePassword`/confirmation email/Redis wiring deferred to `D-04`/`D-06`/`D-09`) |
+| **P2 (Medium)** | Legacy Medusa v1 onboarding references, unused `pg` dependency, missing `apps/storefront/.env.template`, browser-side Server Action call in `sdk.client.fetch`, Redis wiring for multi-worker production, UCP/payment-SDK pruning | **Phase 4–5 (Infrastructure & polish)** | **Partially Completed** (`7001` links, `pg` removal, `.env.template` done; UCP/SDKs deferred to `D-02`/`D-10`) |
 
 ---
 
@@ -24,6 +24,7 @@
   1. Install Node `>=22.23.4` (e.g., latest Node 22 LTS `>=22.23.4`) and ensure both interactive shells and background runners use it.
   2. Add a root `.nvmrc` (or `.node-version`) pinned to the verified Node 22 version and configure CI workflows to read it.
 - **Verification Criteria:** `node -v` outputs `>=22.23.4` in project root, `apps/backend`, and `apps/storefront`; `npm ci` / `npm run lint` / `npm run build` emit zero engine mismatch warnings.
+- **Phase 3 Status:** **Completed for repo/nvm toolchain** — Installed Node `v22.24.0` (`npm 10.9.9`) via `nvm`, set nvm default to `22.24.0`, and added root [.nvmrc](file:///Users/aitsmac/brother-store/.nvmrc). Non-nvm shells with `/Users/aitsmac/.local/node/bin/node` (`v22.14.0`) earlier on PATH must run `nvm use` (or update that local binary outside the repo).
 
 ---
 
@@ -39,6 +40,7 @@
   2. Remove `typescript: { ignoreBuildErrors: true }` from [next.config.js](file:///Users/aitsmac/brother-store/apps/storefront/next.config.js) so Next.js builds enforce type safety.
   3. Run `npx next typegen && npx tsc --noEmit` as the storefront CI typecheck command so `.next` type definitions always exist cleanly.
 - **Verification Criteria:** `cd apps/storefront && npx next typegen && npx tsc --noEmit` exits `0` with `0` errors; `next build` succeeds with `ignoreBuildErrors` removed.
+- **Phase 3 Status:** **Completed** — Typed `searchClient` as `InstantSearchProps["searchClient"]` at the boundary in `apps/storefront/src/lib/search-client.ts`, removed the incompatible `SearchClient` casts in `search/index.tsx` and `store/templates/index.tsx`, added the missing `HttpTypes` import in `transfer-request-form/index.tsx`, and removed `typescript: { ignoreBuildErrors: true }` from [next.config.js](file:///Users/aitsmac/brother-store/apps/storefront/next.config.js). Verified via `npx next typegen && npx tsc --noEmit` and `npm run build`.
 
 ---
 
@@ -75,6 +77,7 @@ Total: **28 warnings** (`21 × react-hooks/set-state-in-effect`, `4 × react-hoo
   - *Fix:* Stabilize derived arrays with `useMemo` or narrow effect inputs rather than disabling `exhaustive-deps`.
 
 - **Verification Criteria:** `cd apps/storefront && npm run lint` exits `0` with `0 errors` and `0 warnings` (or any justified React-19 transition pattern documented inline, never blind rule disables).
+- **Phase 3 Status:** **Completed** — Removed dead stubs and `any` types in `src/lib/data/cart.ts`, removed `@ts-ignore` directives and `useEffect` sync in `language-select/index.tsx`, and eliminated all 28 React Hook warnings across storefront components. Verified `cd apps/storefront && npm run lint` passes with `0 errors` and `0 warnings`.
 
 ---
 
@@ -92,6 +95,7 @@ Total: **28 warnings** (`21 × react-hooks/set-state-in-effect`, `4 × react-hoo
 | **`OrderDetails` attribute typo & unconfigured email claim** | `src/modules/order/components/order-details/index.tsx:18, 50` | `sata-testid="order-payment-status"` typo; claims confirmation email was sent even before an email provider is configured. | Fix `data-testid` typo; ensure email provider is configured before launch (or align copy). | **P1** |
 
 - **Verification Criteria:** Automated checkout flow check covers `/checkout` with and without `?step=`, guest address submission, flat shipping selection, manual payment completion, cookie clearing, and order confirmation rendering with 0 runtime errors.
+- **Phase 3 Status:** **Completed for code defects & unit/API coverage; Deferred for confirmation-email copy** — Fixed missing `await` on `getCartId()`/`removeCartId()`, added `getCheckoutStep`/`resolveCheckoutStep` fallback in `src/lib/util/checkout.ts`, forwarded auth/locale in `/cart/add`, bounded quantity + removed duplicate option `1`, cleared `isLoadingPrices` for flat-only shipping, fixed `0`-amount handling in `getPricesForVariant`/`cheapestPrice`, fixed `PaymentDetails` optional chaining, and fixed `OrderDetails` `data-testid`. Order confirmation copy remains deferred until `D-04` (transactional email) is configured; full browser E2E checkout remains for Phase 4/5 once `D-01`/`D-02` are decided.
 
 ---
 
@@ -105,6 +109,7 @@ Total: **28 warnings** (`21 × react-hooks/set-state-in-effect`, `4 × react-hoo
 | **Unbounded in-memory `regionMap` cache** | `src/lib/data/regions.ts:32` | Module-level `Map` caches regions forever without TTL, unlike `middleware.ts` (1-hour TTL), causing stale region/policy metadata until process restart. | Rely on Next.js `fetch` cache tags (`regions-${cacheId}` + `revalidate: 3600`) instead of an uninvalidated module-level `Map`. | **P1** |
 
 - **Verification Criteria:** Account profile actions either perform real persisted updates or are accurately read-only; mobile `< 1024px` renders account overview cleanly; region metadata updates reflect after cache revalidation.
+- **Phase 3 Status:** **Partially Completed (`ProfilePassword` & email edit blocked on `D-09`/`D-04`)** — Converted `ProfileEmail` from fake success to read-only display, made mobile `Overview` responsive by removing `hidden small:block`, and replaced `regionMap` in `src/lib/data/regions.ts` with cached `listRegions()` fetches. Real email-change and password-reset flows remain blocked on business/auth policy `D-09` and transactional email provider `D-04`.
 
 ---
 
@@ -120,6 +125,7 @@ Total: **28 warnings** (`21 × react-hooks/set-state-in-effect`, `4 × react-hoo
 | Hardcoded `"Medusa Store"` branding & starter policy notices | `site.ts`, `nav`, `footer`, `checkout/layout`, `review`, `register`, `policies/templates` | Centralize brand config (`STORE_NAME`) and replace copy during Phase 4/5 once brand name & policies are decided. | **P1/P2** |
 
 - **Verification Criteria:** Crawl/grep of all internal `href` targets confirms every link resolves to a valid App Router route returning HTTP 200 (for public routes) or authenticated dashboard routes.
+- **Phase 3 Status:** **Completed for broken links & starter copy bugs; Branding copy deferred** — Fixed `/privacy`, `/terms`, `/contact`, `/returns`, duplicated category title suffix, and `7001` onboarding URLs. Hardcoded `"Medusa Store"` brand copy and placeholder policy text remain deferred to Phase 4/5 (`D-07`/brand identity).
 
 ---
 
@@ -134,6 +140,7 @@ Total: **28 warnings** (`21 × react-hooks/set-state-in-effect`, `4 × react-hoo
      - Customer registration/login & cart transfer.
   2. **Storefront Verification (`apps/storefront`):** Add lightweight unit tests (or Playwright smoke E2E script in Phase 4/5) verifying checkout step resolution, price formatting (including `0`), and critical routes (`/` -> `/store` -> `/products/[handle]` -> `/cart` -> `/checkout` -> `/order/[id]/confirmed`).
 - **Verification Criteria:** `cd apps/backend && npm run test:integration:http` passes against test Postgres DB; smoke checkout path passes end-to-end.
+- **Phase 3 Status:** **Completed baseline suites; Browser E2E deferred** — Added backend unit tests (`src/lib/__tests__/search-helpers.unit.spec.ts`, `2/2` passed), backend HTTP integration test (`integration-tests/http/store-commerce.spec.ts`, `1/1` passed covering `/health`, regions, products, cart, shipping, `pp_system_default` payment, order completion), and storefront unit regression suite (`src/lib/util/__tests__/regression.test.ts`, `4/4` passed). Browser E2E (Playwright) and real third-party payment webhook tests remain deferred until `D-02` / Phase 4–5.
 
 ---
 
@@ -152,3 +159,4 @@ Total: **28 warnings** (`21 × react-hooks/set-state-in-effect`, `4 × react-hoo
 | **Search currency & sync coupling** | `apps/backend/src/search/product.ts`, `helpers/pricing.ts`, `apps/storefront/src/lib/search-client.ts` | Hardcoded `["eur", "usd"]` arrays in two apps + documented `TODO`s where price lists and batch links don't emit search events. | Sync currencies to target region in Phase 4; add scheduled/hooked re-index or admin reindex check if price lists are used. | **P1** |
 
 - **Verification Criteria:** `npm run build` succeeds cleanly with `ignoreBuildErrors` removed, Next.js Image Optimization enabled for configured image hosts, and zero unnecessary Server Action calls during InstantSearch queries.
+- **Phase 3 Status:** **Partially Completed (Hosting/Decision items deferred)** — Removed `ignoreBuildErrors: true` and `images.unoptimized: true` (configured `dangerouslyAllowLocalIP` only in development), removed unused `pg`/`@types/pg` from storefront, fixed browser `getLocaleHeader()` to read `document.cookie`, and added `apps/storefront/.env.template`. Production image `remotePatterns` (`D-05`), Redis module wiring (`D-06`), UCP route pruning (`D-10`), empty collections homepage redesign (Phase 5), and region currency sync (`D-01`) remain deferred until those decisions are resolved.

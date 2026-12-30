@@ -2,6 +2,7 @@ import {
   createInstantSearchAdapter,
   type MedusaSdkLike,
 } from "@medusajs/instantsearch-adapter"
+import type { InstantSearchProps } from "react-instantsearch"
 
 import { sdk } from "@lib/config"
 
@@ -39,7 +40,7 @@ export const priceAttribute = (field: PriceField, currencyCode: string) =>
  * searches rather than short-circuiting, which is what the listing needs to
  * show every product before anything is refined.
  */
-export const { searchClient } = createInstantSearchAdapter({
+const { searchClient: adapterSearchClient } = createInstantSearchAdapter({
   sdk: sdk as unknown as MedusaSdkLike,
   path: "/store/search",
   additionalSearchParameters: {
@@ -55,3 +56,6 @@ export const { searchClient } = createInstantSearchAdapter({
     `max_price_${currency}`,
   ]),
 })
+
+export const searchClient =
+  adapterSearchClient as unknown as InstantSearchProps["searchClient"]

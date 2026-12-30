@@ -95,11 +95,18 @@ const CartDropdown = ({
 
   // open cart dropdown when modifying the cart items, but only if we're not on the cart page
   useEffect(() => {
-    if (itemRef.current !== totalItems && !pathname.includes("/cart")) {
-      timedOpen()
+    if (itemRef.current === totalItems) {
+      return
+    }
+    itemRef.current = totalItems
+    if (!pathname.includes("/cart")) {
+      const openTimer = setTimeout(() => {
+        timedOpen()
+      }, 0)
+      return () => clearTimeout(openTimer)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [totalItems, itemRef.current])
+  }, [totalItems, pathname])
 
   return (
     <div

@@ -9,17 +9,24 @@ import { Button } from "@modules/common/components/ui"
 import Divider from "@modules/common/components/divider"
 import OptionSelect from "@modules/products/components/product-actions/option-select"
 import { isEqual } from "lodash"
-import { useParams, usePathname } from "next/navigation"
-import { FormEvent, useEffect, useMemo, useRef, useState } from "react"
+import { useParams, usePathname, useRouter } from "next/navigation"
+import { FormEvent, useMemo, useRef, useState, useSyncExternalStore } from "react"
 import ProductPrice from "../product-price"
 import MobileActions from "./mobile-actions"
-import { useRouter } from "next/navigation"
 
 type ProductActionsProps = {
   product: HttpTypes.StoreProduct
   region: HttpTypes.StoreRegion
   disabled?: boolean
 }
+
+const subscribeSearch = (onStoreChange: () => void) => {
+  window.addEventListener("popstate", onStoreChange)
+  return () => window.removeEventListener("popstate", onStoreChange)
+}
+
+const getSearchSnapshot = () => window.location.search
+const getServerSearchSnapshot = () => ""
 
 const optionsAsKeymap = (
   variantOptions: HttpTypes.StoreProductVariant["options"]
@@ -41,12 +48,32 @@ export default function ProductActions({
   const pathname = usePathname()
   // Preselected on the server so the form posts a valid variant without JavaScript.
   // The page is statically rendered, so `?v_id=` is applied after hydration.
-  const [options, setOptions] = useState<Record<string, string | undefined>>(
-    () => optionsAsKeymap(getDefaultVariant(product)?.options ?? null) ?? {}
+  const search = useSyncExternalStore(
+    subscribeSearch,
+    getSearchSnapshot,
+    getServerSearchSnapshot
   )
-  const [isUrlVariantApplied, setIsUrlVariantApplied] = useState(false)
+  const [userOptions, setUserOptions] = useState<Record<
+    string,
+    string | undefined
+  > | null>(null)
   const [isAdding, setIsAdding] = useState(false)
   const countryCode = useParams().countryCode as string
+
+  const options = useMemo(() => {
+    if (userOptions) {
+      return userOptions
+    }
+    const urlVariantId = new URLSearchParams(search).get("v_id")
+    const urlVariant = urlVariantId
+      ? product.variants?.find((v) => v.id === urlVariantId)
+      : undefined
+    return (
+      optionsAsKeymap(
+        (urlVariant ?? getDefaultVariant(product))?.options ?? null
+      ) ?? {}
+    )
+  }, [userOptions, search, product])
 
   const selectedVariant = useMemo(() => {
     if (!product.variants || product.variants.length === 0) {
@@ -61,10 +88,25 @@ export default function ProductActions({
 
   // update the options when a variant is selected
   const setOptionValue = (optionId: string, value: string) => {
-    setOptions((prev) => ({
-      ...prev,
+    const nextOptions = {
+      ...options,
       [optionId]: value,
-    }))
+    }
+    setUserOptions(nextOptions)
+
+    const nextVariant = product.variants?.find((v) =>
+      isEqual(optionsAsKeymap(v.options), nextOptions)
+    )
+    const params = new URLSearchParams(window.location.search)
+    if (nextVariant?.id) {
+      params.set("v_id", nextVariant.id)
+    } else {
+      params.delete("v_id")
+    }
+    const queryString = params.toString()
+    router.replace(queryString ? `${pathname}?${queryString}` : pathname, {
+      scroll: false,
+    })
   }
 
   //check if the selected options produce a valid variant
@@ -74,36 +116,6 @@ export default function ProductActions({
       return isEqual(variantOptions, options)
     })
   }, [product.variants, options])
-
-  useEffect(() => {
-    const variantId = new URLSearchParams(window.location.search).get("v_id")
-    const variant = product.variants?.find((v) => v.id === variantId)
-    if (variant) {
-      setOptions(optionsAsKeymap(variant.options) ?? {})
-    }
-    setIsUrlVariantApplied(true)
-  }, [product.variants])
-
-  useEffect(() => {
-    if (!isUrlVariantApplied) {
-      return
-    }
-
-    const params = new URLSearchParams(window.location.search)
-    const value = isValidVariant ? selectedVariant?.id : null
-
-    if (params.get("v_id") === value) {
-      return
-    }
-
-    if (value) {
-      params.set("v_id", value)
-    } else {
-      params.delete("v_id")
-    }
-
-    router.replace(pathname + "?" + params.toString())
-  }, [selectedVariant, isValidVariant, isUrlVariantApplied])
 
   const inStock = useMemo(
     () => isVariantInStock(selectedVariant),

@@ -1,5 +1,6 @@
 import { sdk } from "@lib/config"
-import { getCartId } from "@lib/data/cookies"
+import { getAuthHeaders, getCartId } from "@lib/data/cookies"
+import { getLocale } from "@lib/data/locale-actions"
 import { getRegion } from "@lib/data/regions"
 import { HttpTypes } from "@medusajs/types"
 import { activateCart, MAX_LINE_ITEM_QUANTITY } from "@lib/util/server-cart"
@@ -42,9 +43,23 @@ const addLineItem = async (
   variantId: string,
   quantity: number
 ) => {
+  const headers = await getAuthHeaders()
+  const locale = await getLocale()
   const id =
-    cartId ?? (await sdk.store.cart.create({ region_id: regionId })).cart.id
-  await sdk.store.cart.createLineItem(id, { variant_id: variantId, quantity })
+    cartId ??
+    (
+      await sdk.store.cart.create(
+        { region_id: regionId, locale: locale || undefined },
+        {},
+        headers
+      )
+    ).cart.id
+  await sdk.store.cart.createLineItem(
+    id,
+    { variant_id: variantId, quantity },
+    {},
+    headers
+  )
   return id
 }
 
