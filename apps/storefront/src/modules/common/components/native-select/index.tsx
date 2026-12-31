@@ -1,66 +1,81 @@
 import { ChevronUpDown } from "@medusajs/icons"
-import { clx } from "@modules/common/components/ui"
+import { Label, clx } from "@modules/common/components/ui"
 import {
   SelectHTMLAttributes,
   forwardRef,
-  useEffect,
+  useId,
   useImperativeHandle,
   useRef,
-  useState,
 } from "react"
 
 export type NativeSelectProps = {
   placeholder?: string
+  label?: string
   errors?: Record<string, unknown>
   touched?: Record<string, unknown>
 } & SelectHTMLAttributes<HTMLSelectElement>
 
 const NativeSelect = forwardRef<HTMLSelectElement, NativeSelectProps>(
   (
-    { placeholder = "Select...", defaultValue, className, children, ...props },
+    {
+      placeholder = "Select...",
+      label,
+      id,
+      required,
+      defaultValue,
+      className,
+      children,
+      ...props
+    },
     ref
   ) => {
     const innerRef = useRef<HTMLSelectElement>(null)
-    const [isPlaceholder, setIsPlaceholder] = useState(false)
+    const generatedId = useId()
+    const selectId = id ?? generatedId
 
     useImperativeHandle<HTMLSelectElement | null, HTMLSelectElement | null>(
       ref,
       () => innerRef.current
     )
 
-    useEffect(() => {
-      if (innerRef.current && innerRef.current.value === "") {
-        setIsPlaceholder(true)
-      } else {
-        setIsPlaceholder(false)
-      }
-    }, [innerRef.current?.value])
-
     return (
-      <div>
+      <div className="flex w-full flex-col gap-1.5">
+        {label && (
+          <Label
+            htmlFor={selectId}
+            className="text-sm font-medium text-ink-secondary"
+          >
+            {label}
+            {required && (
+              <span className="ml-0.5 text-status-error-fg" aria-hidden="true">
+                *
+              </span>
+            )}
+          </Label>
+        )}
         <div
-          onFocus={() => innerRef.current?.focus()}
-          onBlur={() => innerRef.current?.blur()}
           className={clx(
-            "relative flex items-center text-base-regular border border-ui-border-base bg-ui-bg-subtle rounded-md hover:bg-ui-bg-field-hover",
-            className,
-            {
-              "text-ui-fg-muted": isPlaceholder,
-            }
+            "relative flex min-h-[48px] h-12 items-center rounded-md border border-line-strong bg-canvas text-base text-ink transition-colors hover:border-ink-secondary focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent md:text-sm",
+            className
           )}
         >
           <select
+            id={selectId}
             ref={innerRef}
+            required={required}
             defaultValue={defaultValue}
             {...props}
-            className="appearance-none flex-1 bg-transparent border-none px-4 py-2.5 transition-colors duration-150 outline-none "
+            className="h-full flex-1 appearance-none bg-transparent border-none pl-3.5 pr-10 text-base text-ink outline-none md:text-sm disabled:cursor-not-allowed disabled:opacity-60"
           >
             <option disabled value="">
               {placeholder}
             </option>
             {children}
           </select>
-          <span className="absolute right-4 inset-y-0 flex items-center pointer-events-none ">
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute right-3 inset-y-0 flex items-center text-ink-secondary"
+          >
             <ChevronUpDown />
           </span>
         </div>

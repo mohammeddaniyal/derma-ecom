@@ -1,23 +1,28 @@
-import { Heading, Text } from "@modules/common/components/ui"
-
-import InteractiveLink from "@modules/common/components/interactive-link"
+import LocalizedClientLink from "@modules/common/components/localized-client-link"
+import { buttonClassName } from "@modules/common/components/ui"
 
 const EmptyCartMessage = () => {
   return (
-    <div className="py-48 px-2 flex flex-col justify-center items-start" data-testid="empty-cart-message">
-      <Heading
-        level="h1"
-        className="flex flex-row text-3xl-regular gap-x-2 items-baseline"
+    <div
+      className="mx-auto flex max-w-lg flex-col items-start gap-4 rounded-xl border border-line bg-surface px-6 py-12 my-8 sm:px-8 sm:py-16"
+      data-testid="empty-cart-message"
+    >
+      <h1 className="font-display text-2xl font-semibold tracking-[-0.015em] text-ink md:text-[32px]">
+        Your bag is empty
+      </h1>
+      <p className="text-sm leading-6 text-ink-secondary sm:text-base">
+        Browse the catalogue to add products to your bag.
+      </p>
+      <LocalizedClientLink
+        href="/store"
+        className={buttonClassName({
+          variant: "accent",
+          size: "large",
+          className: "mt-2",
+        })}
       >
-        Cart
-      </Heading>
-      <Text className="text-base-regular mt-4 mb-6 max-w-[32rem]">
-        You don&apos;t have anything in your cart. Let&apos;s change that, use
-        the link below to start browsing our products.
-      </Text>
-      <div>
-        <InteractiveLink href="/store">Explore products</InteractiveLink>
-      </div>
+        Explore products
+      </LocalizedClientLink>
     </div>
   )
 }

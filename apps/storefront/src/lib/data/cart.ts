@@ -1,6 +1,10 @@
 "use server"
 
 import { sdk } from "@lib/config"
+import {
+  readAddressFromFormData,
+  resolveCheckoutRedirectCountry,
+} from "@lib/util/checkout"
 import medusaError from "@lib/util/medusa-error"
 import { HttpTypes } from "@medusajs/types"
 import { revalidateTag } from "next/cache"
@@ -290,24 +294,10 @@ export async function submitPromotionForm(
   }
 }
 
-const readFormAddress = (
-  formData: FormData,
-  prefix: "shipping_address" | "billing_address"
-) => ({
-  first_name: formData.get(`${prefix}.first_name`)?.toString() || "",
-  last_name: formData.get(`${prefix}.last_name`)?.toString() || "",
-  address_1: formData.get(`${prefix}.address_1`)?.toString() || "",
-  address_2: "",
-  company: formData.get(`${prefix}.company`)?.toString() || "",
-  postal_code: formData.get(`${prefix}.postal_code`)?.toString() || "",
-  city: formData.get(`${prefix}.city`)?.toString() || "",
-  country_code: formData.get(`${prefix}.country_code`)?.toString() || "",
-  province: formData.get(`${prefix}.province`)?.toString() || "",
-  phone: formData.get(`${prefix}.phone`)?.toString() || "",
-})
-
 // TODO: Pass a POJO instead of a form entity here
 export async function setAddresses(currentState: unknown, formData: FormData) {
+  let redirectCountry = "in"
+
   try {
     if (!formData) {
       throw new Error("No form data found when setting addresses")
@@ -317,16 +307,33 @@ export async function setAddresses(currentState: unknown, formData: FormData) {
       throw new Error("No existing cart found when setting addresses")
     }
 
-    const shippingAddress = readFormAddress(formData, "shipping_address")
+    const shippingAddress = readAddressFromFormData(
+      formData,
+      "shipping_address"
+    )
+    const fallbackCountry =
+      formData.get("current_country_code")?.toString() || undefined
+    redirectCountry = resolveCheckoutRedirectCountry(
+      shippingAddress.country_code,
+      fallbackCountry
+    )
+    if (!shippingAddress.country_code) {
+      shippingAddress.country_code = redirectCountry
+    }
+
     const sameAsBilling = formData.get("same_as_billing")
+    const billingAddress =
+      sameAsBilling === "on"
+        ? shippingAddress
+        : readAddressFromFormData(formData, "billing_address")
+    if (!billingAddress.country_code) {
+      billingAddress.country_code = redirectCountry
+    }
 
     const data: HttpTypes.StoreUpdateCart = {
       shipping_address: shippingAddress,
-      billing_address:
-        sameAsBilling === "on"
-          ? shippingAddress
-          : readFormAddress(formData, "billing_address"),
-      email: formData.get("email")?.toString() || "",
+      billing_address: billingAddress,
+      email: formData.get("email")?.toString().trim() || "",
     }
 
     await updateCart(data)
@@ -334,9 +341,7 @@ export async function setAddresses(currentState: unknown, formData: FormData) {
     return e instanceof Error ? e.message : String(e)
   }
 
-  redirect(
-    `/${formData.get("shipping_address.country_code")}/checkout?step=delivery`
-  )
+  redirect(`/${redirectCountry}/checkout?step=delivery`)
 }
 
 /**

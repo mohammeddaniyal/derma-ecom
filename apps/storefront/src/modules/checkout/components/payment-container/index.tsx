@@ -1,13 +1,12 @@
 import { Radio as RadioGroupOption } from "@headlessui/react"
-import { Text, clx } from "@modules/common/components/ui"
+import { clx } from "@modules/common/components/ui"
+import { PaymentElement } from "@stripe/react-stripe-js"
 import React, { useContext } from "react"
-
-import Radio from "@modules/common/components/radio"
 
 import { getPaymentInfo, isManual } from "@lib/constants"
 import { getPaymentErrorMessage } from "@lib/util/payment-error"
+import Radio from "@modules/common/components/radio"
 import SkeletonCardDetails from "@modules/skeletons/components/skeleton-card-details"
-import { PaymentElement } from "@stripe/react-stripe-js"
 import PaymentTest from "../payment-test"
 import { StripeContext } from "../payment-wrapper/stripe-wrapper"
 
@@ -26,6 +25,7 @@ const PaymentContainer: React.FC<PaymentContainerProps> = ({
 }) => {
   const isDevelopment = process.env.NODE_ENV === "development"
   const paymentInfo = getPaymentInfo(paymentProviderId)
+  const isSelected = selectedPaymentOptionId === paymentProviderId
 
   return (
     <RadioGroupOption
@@ -33,29 +33,27 @@ const PaymentContainer: React.FC<PaymentContainerProps> = ({
       value={paymentProviderId}
       disabled={disabled}
       className={clx(
-        "flex flex-col gap-y-2 text-small-regular cursor-pointer py-4 border rounded-rounded px-8 mb-2 hover:shadow-borders-interactive-with-active",
-        {
-          "border-ui-border-interactive":
-            selectedPaymentOptionId === paymentProviderId,
-        }
+        "flex min-h-[56px] cursor-pointer flex-col gap-2 rounded-lg border px-4 py-3 text-sm transition-colors",
+        isSelected
+          ? "border-accent bg-accent-tint/50"
+          : "border-line bg-canvas hover:border-line-strong",
+        disabled && "cursor-not-allowed opacity-50"
       )}
     >
-      <div className="flex items-center justify-between ">
-        <div className="flex items-center gap-x-4">
-          <Radio checked={selectedPaymentOptionId === paymentProviderId} />
-          <Text className="text-base-regular">
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <Radio checked={isSelected} />
+          <span className="font-medium text-ink">
             {paymentInfo?.title || paymentProviderId}
-          </Text>
+          </span>
           {isManual(paymentProviderId) && isDevelopment && (
-            <PaymentTest className="hidden small:block" />
+            <PaymentTest className="hidden sm:inline-flex" />
           )}
         </div>
-        <span className="justify-self-end text-ui-fg-base">
-          {paymentInfo?.icon}
-        </span>
+        <span className="shrink-0 text-ink-secondary">{paymentInfo?.icon}</span>
       </div>
       {isManual(paymentProviderId) && isDevelopment && (
-        <PaymentTest className="small:hidden text-[10px]" />
+        <PaymentTest className="sm:hidden text-[10px] w-fit" />
       )}
       {children}
     </RadioGroupOption>
@@ -84,20 +82,16 @@ export const StripePaymentContainer = ({
     >
       {selectedPaymentOptionId === paymentProviderId &&
         (stripeReady ? (
-          <div className="my-4 transition-all duration-150 ease-in-out">
-            <Text className="txt-medium-plus text-ui-fg-base mb-1">
+          <div className="my-4">
+            <p className="mb-2 text-sm font-medium text-ink">
               Enter your payment details:
-            </Text>
+            </p>
             <PaymentElement
               options={{ layout: "accordion" }}
               onChange={(e) => {
                 setError(null)
                 setPaymentComplete(e.complete)
               }}
-              // Without a handler Stripe.js reports a failed mount as an
-              // unhandled "payment Element loaderror" and the option renders
-              // blank with no explanation. Surface it in the checkout's own
-              // error slot instead.
               onLoadError={(e) => {
                 setPaymentComplete(false)
                 setError(

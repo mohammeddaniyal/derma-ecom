@@ -1,57 +1,79 @@
 "use client"
 
-import { Heading, Text, clx } from "@modules/common/components/ui"
-import { resolveCheckoutStep } from "@lib/util/checkout"
-
-import PaymentButton from "../payment-button"
-import { useSearchParams } from "next/navigation"
 import { HttpTypes } from "@medusajs/types"
+import { useSearchParams } from "next/navigation"
+
+import { BRAND_NAME } from "@lib/util/brand"
+import { resolveCheckoutStep } from "@lib/util/checkout"
+import LocalizedClientLink from "@modules/common/components/localized-client-link"
+import { clx } from "@modules/common/components/ui"
+import PaymentButton from "../payment-button"
 
 const Review = ({ cart }: { cart: HttpTypes.StoreCart }) => {
   const searchParams = useSearchParams()
 
-  const isOpen = resolveCheckoutStep(searchParams.get("step"), cart) === "review"
+  const isOpen =
+    resolveCheckoutStep(searchParams.get("step"), cart) === "review"
 
-  const paidByGiftcard = !!(
-    (cart as unknown as Record<string, unknown>)?.gift_cards && ((cart as unknown as Record<string, unknown>)?.gift_cards as unknown[])?.length > 0 && cart?.total === 0
+  const paidByGiftcard = Boolean(
+    (cart as unknown as Record<string, unknown>)?.gift_cards &&
+      ((cart as unknown as Record<string, unknown>)?.gift_cards as unknown[])
+        ?.length > 0 &&
+      cart?.total === 0
   )
 
   const previousStepsCompleted =
-    cart.shipping_address &&
+    Boolean(cart.shipping_address) &&
     (cart.shipping_methods?.length ?? 0) > 0 &&
-    (cart.payment_collection || paidByGiftcard)
+    (Boolean(cart.payment_collection) || paidByGiftcard)
 
   return (
-    <div className="bg-white">
-      <div className="flex flex-row items-center justify-between mb-6">
-        <Heading
-          level="h2"
+    <section aria-labelledby="checkout-review-heading">
+      <div className="mb-5 flex items-center justify-between gap-4">
+        <h2
+          id="checkout-review-heading"
           className={clx(
-            "flex flex-row text-3xl-regular gap-x-2 items-baseline",
-            {
-              "opacity-50 pointer-events-none select-none": !isOpen,
-            }
+            "font-display text-xl font-semibold tracking-[-0.01em]",
+            isOpen ? "text-ink" : "text-ink-muted"
           )}
         >
-          Review
-        </Heading>
+          4. Review &amp; place order
+        </h2>
       </div>
+
       {isOpen && previousStepsCompleted && (
-        <>
-          <div className="flex items-start gap-x-1 w-full mb-6">
-            <div className="w-full">
-              <Text className="txt-medium-plus text-ui-fg-base mb-1">
-                By clicking the Place Order button, you confirm that you have
-                read, understand and accept our Terms of Use, Terms of Sale and
-                Returns Policy and acknowledge that you have read Medusa
-                Store&apos;s Privacy Policy.
-              </Text>
-            </div>
+        <div className="flex flex-col gap-5">
+          <p className="text-sm leading-6 text-ink-secondary">
+            By placing this order, you confirm that you have read and accept{" "}
+            {BRAND_NAME}&apos;s{" "}
+            <LocalizedClientLink
+              href="/terms"
+              className="font-medium text-accent hover:text-accent-hover underline underline-offset-4"
+            >
+              Terms of Service
+            </LocalizedClientLink>{" "}
+            and{" "}
+            <LocalizedClientLink
+              href="/returns"
+              className="font-medium text-accent hover:text-accent-hover underline underline-offset-4"
+            >
+              Return Policy
+            </LocalizedClientLink>
+            , and acknowledge the{" "}
+            <LocalizedClientLink
+              href="/privacy"
+              className="font-medium text-accent hover:text-accent-hover underline underline-offset-4"
+            >
+              Privacy Policy
+            </LocalizedClientLink>
+            .
+          </p>
+          <div>
+            <PaymentButton cart={cart} data-testid="submit-order-button" />
           </div>
-          <PaymentButton cart={cart} data-testid="submit-order-button" />
-        </>
+        </div>
       )}
-    </div>
+    </section>
   )
 }
 

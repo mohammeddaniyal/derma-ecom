@@ -1,13 +1,11 @@
 "use client"
 
-import { Button, Heading } from "@modules/common/components/ui"
-
-import CartTotals from "@modules/common/components/cart-totals"
-import Divider from "@modules/common/components/divider"
-import DiscountCode from "@modules/checkout/components/discount-code"
-import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import { getCheckoutStep } from "@lib/util/checkout"
 import { HttpTypes } from "@medusajs/types"
+import DiscountCode from "@modules/checkout/components/discount-code"
+import CartTotals from "@modules/common/components/cart-totals"
+import LocalizedClientLink from "@modules/common/components/localized-client-link"
+import { buttonClassName } from "@modules/common/components/ui"
 
 type SummaryProps = {
   cart: HttpTypes.StoreCart
@@ -17,18 +15,23 @@ const Summary = ({ cart }: SummaryProps) => {
   const step = getCheckoutStep(cart)
 
   return (
-    <div className="flex flex-col gap-y-4">
-      <Heading level="h2" className="text-[2rem] leading-[2.75rem]">
-        Summary
-      </Heading>
+    <div className="flex flex-col gap-5">
+      <h2 className="font-display text-xl font-semibold tracking-[-0.01em] text-ink">
+        Order summary
+      </h2>
       <DiscountCode cart={cart} />
-      <Divider />
+      <div className="h-px w-full bg-line" />
       <CartTotals totals={cart} />
       <LocalizedClientLink
         href={"/checkout?step=" + step}
         data-testid="checkout-button"
+        className={buttonClassName({
+          variant: "accent",
+          size: "large",
+          className: "w-full",
+        })}
       >
-        <Button className="w-full h-10">Go to checkout</Button>
+        Proceed to checkout
       </LocalizedClientLink>
     </div>
   )

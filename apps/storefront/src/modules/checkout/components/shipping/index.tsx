@@ -1,17 +1,18 @@
 "use client"
+
 import { Radio, RadioGroup } from "@headlessui/react"
-import { setShippingMethod } from "@lib/data/cart"
-import { resolveCheckoutStep } from "@lib/util/checkout"
-import { calculatePriceForShippingOption } from "@lib/data/fulfillment"
-import { convertToLocale } from "@lib/util/money"
 import { CheckCircleSolid, Loader } from "@medusajs/icons"
 import { HttpTypes } from "@medusajs/types"
-import ErrorMessage from "@modules/checkout/components/error-message"
-import Divider from "@modules/common/components/divider"
-import MedusaRadio from "@modules/common/components/radio"
-import { Button, clx, Heading, Text } from "@modules/common/components/ui"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { useEffect, useMemo, useState } from "react"
+
+import { setShippingMethod } from "@lib/data/cart"
+import { calculatePriceForShippingOption } from "@lib/data/fulfillment"
+import { resolveCheckoutStep } from "@lib/util/checkout"
+import { convertToLocale } from "@lib/util/money"
+import ErrorMessage from "@modules/checkout/components/error-message"
+import MedusaRadio from "@modules/common/components/radio"
+import { Button, clx } from "@modules/common/components/ui"
 
 const PICKUP_OPTION_ON = "__PICKUP_ON"
 const PICKUP_OPTION_OFF = "__PICKUP_OFF"
@@ -27,23 +28,10 @@ function formatAddress(address: HttpTypes.StoreCartAddress) {
   }
 
   let ret = ""
-
-  if (address.address_1) {
-    ret += ` ${address.address_1}`
-  }
-
-  if (address.address_2) {
-    ret += `, ${address.address_2}`
-  }
-
-  if (address.postal_code) {
-    ret += `, ${address.postal_code} ${address.city}`
-  }
-
-  if (address.country_code) {
-    ret += `, ${address.country_code.toUpperCase()}`
-  }
-
+  if (address.address_1) ret += ` ${address.address_1}`
+  if (address.address_2) ret += `, ${address.address_2}`
+  if (address.postal_code) ret += `, ${address.postal_code} ${address.city}`
+  if (address.country_code) ret += `, ${address.country_code.toUpperCase()}`
   return ret
 }
 
@@ -64,7 +52,8 @@ const Shipping: React.FC<ShippingProps> = ({
   const router = useRouter()
   const pathname = usePathname()
 
-  const isOpen = resolveCheckoutStep(searchParams.get("step"), cart) === "delivery"
+  const isOpen =
+    resolveCheckoutStep(searchParams.get("step"), cart) === "delivery"
 
   const _shippingMethods = useMemo(
     () =>
@@ -135,11 +124,11 @@ const Shipping: React.FC<ShippingProps> = ({
     }
 
     let cancelled = false
-    const promises = calculatedMethods.map((sm) =>
-      calculatePriceForShippingOption(sm.id, cart.id)
-    )
-
-    Promise.allSettled(promises).then((res) => {
+    Promise.allSettled(
+      calculatedMethods.map((sm) =>
+        calculatePriceForShippingOption(sm.id, cart.id)
+      )
+    ).then((res) => {
       if (cancelled) {
         return
       }
@@ -176,12 +165,9 @@ const Shipping: React.FC<ShippingProps> = ({
     variant: "shipping" | "pickup"
   ) => {
     setError(null)
-
-    if (variant === "pickup") {
-      setShowPickupOptions(PICKUP_OPTION_ON)
-    } else {
-      setShowPickupOptions(PICKUP_OPTION_OFF)
-    }
+    setShowPickupOptions(
+      variant === "pickup" ? PICKUP_OPTION_ON : PICKUP_OPTION_OFF
+    )
 
     let currentId: string | null = null
     setIsLoading(true)
@@ -193,237 +179,234 @@ const Shipping: React.FC<ShippingProps> = ({
     await setShippingMethod({ cartId: cart.id, shippingMethodId: id })
       .catch((err) => {
         setShippingMethodId(currentId)
-
-        setError(err.message)
+        setError(err instanceof Error ? err.message : String(err))
       })
       .finally(() => {
         setIsLoading(false)
       })
   }
 
+  const stepComplete = !isOpen && (cart.shipping_methods?.length ?? 0) > 0
+
   return (
-    <div className="bg-white">
-      <div className="flex flex-row items-center justify-between mb-6">
-        <Heading
-          level="h2"
+    <section
+      aria-labelledby="checkout-delivery-heading"
+      className="border-b border-line pb-8"
+    >
+      <div className="mb-5 flex items-center justify-between gap-4">
+        <h2
+          id="checkout-delivery-heading"
           className={clx(
-            "flex flex-row text-3xl-regular gap-x-2 items-baseline",
-            {
-              "opacity-50 pointer-events-none select-none":
-                !isOpen && cart.shipping_methods?.length === 0,
-            }
+            "flex items-center gap-2 font-display text-xl font-semibold tracking-[-0.01em]",
+            !isOpen && !stepComplete ? "text-ink-muted" : "text-ink"
           )}
         >
-          Delivery
-          {!isOpen && (cart.shipping_methods?.length ?? 0) > 0 && (
-            <CheckCircleSolid />
+          <span>2. Delivery</span>
+          {stepComplete && (
+            <CheckCircleSolid
+              aria-hidden="true"
+              className="h-5 w-5 text-status-success-fg"
+            />
           )}
-        </Heading>
+        </h2>
         {!isOpen &&
-          cart?.shipping_address &&
-          cart?.billing_address &&
-          cart?.email && (
-            <Text>
-              <button
-                onClick={handleEdit}
-                className="text-ui-fg-interactive hover:text-ui-fg-interactive-hover"
-                data-testid="edit-delivery-button"
-              >
-                Edit
-              </button>
-            </Text>
+          cart.shipping_address &&
+          cart.billing_address &&
+          cart.email && (
+            <button
+              type="button"
+              onClick={handleEdit}
+              className="inline-flex min-h-[44px] items-center px-2 text-sm font-medium text-accent hover:text-accent-hover underline-offset-4 hover:underline"
+              data-testid="edit-delivery-button"
+            >
+              Edit
+            </button>
           )}
       </div>
+
       {isOpen ? (
-        <>
-          <div className="grid">
-            <div className="flex flex-col">
-              <span className="font-medium txt-medium text-ui-fg-base">
-                Shipping method
-              </span>
-              <span className="mb-4 text-ui-fg-muted txt-medium">
-                How would you like you order delivered
-              </span>
-            </div>
-            <div data-testid="delivery-options-container">
-              <div className="pb-8 md:pt-0 pt-2">
-                {hasPickupOptions && (
-                  <RadioGroup
-                    value={showPickupOptions}
-                    onChange={(_value) => {
-                      const id = _pickupMethods.find(
-                        (option) => !option.insufficient_inventory
-                      )?.id
+        <div className="flex flex-col gap-5">
+          <div className="flex flex-col gap-1">
+            <p className="text-sm font-medium text-ink">Shipping method</p>
+            <p className="text-sm text-ink-secondary">
+              Select a delivery option for this order.
+            </p>
+          </div>
 
-                      if (id) {
-                        handleSetShippingMethod(id, "pickup")
-                      }
-                    }}
-                  >
-                    <Radio
-                      value={PICKUP_OPTION_ON}
-                      data-testid="delivery-option-radio"
-                      className={clx(
-                        "flex items-center justify-between text-small-regular cursor-pointer py-4 border rounded-rounded px-8 mb-2 hover:shadow-borders-interactive-with-active",
-                        {
-                          "border-ui-border-interactive":
-                            showPickupOptions === PICKUP_OPTION_ON,
-                        }
-                      )}
-                    >
-                      <div className="flex items-center gap-x-4">
-                        <MedusaRadio
-                          checked={showPickupOptions === PICKUP_OPTION_ON}
-                        />
-                        <span className="text-base-regular">
-                          Pick up your order
-                        </span>
-                      </div>
-                      <span className="justify-self-end text-ui-fg-base">
-                        -
-                      </span>
-                    </Radio>
-                  </RadioGroup>
-                )}
-                <RadioGroup
-                  value={shippingMethodId}
-                  onChange={(v) => {
-                    if (v) {
-                      return handleSetShippingMethod(v, "shipping")
-                    }
-                  }}
+          <div
+            className="flex flex-col gap-2.5"
+            data-testid="delivery-options-container"
+          >
+            {hasPickupOptions && (
+              <RadioGroup
+                value={showPickupOptions}
+                onChange={() => {
+                  const id = _pickupMethods?.find(
+                    (option) => !option.insufficient_inventory
+                  )?.id
+                  if (id) {
+                    void handleSetShippingMethod(id, "pickup")
+                  }
+                }}
+              >
+                <Radio
+                  value={PICKUP_OPTION_ON}
+                  data-testid="delivery-option-radio"
+                  className={clx(
+                    "flex min-h-[56px] cursor-pointer items-center justify-between gap-4 rounded-lg border px-4 py-3 text-sm transition-colors",
+                    showPickupOptions === PICKUP_OPTION_ON
+                      ? "border-accent bg-accent-tint/50"
+                      : "border-line bg-canvas hover:border-line-strong"
+                  )}
                 >
-                  {_shippingMethods?.map((option) => {
-                    const isDisabled =
-                      option.price_type === "calculated" &&
-                      !isLoadingPrices &&
-                      typeof calculatedPricesMap[option.id] !== "number"
+                  <div className="flex items-center gap-3">
+                    <MedusaRadio
+                      checked={showPickupOptions === PICKUP_OPTION_ON}
+                    />
+                    <span className="font-medium text-ink">
+                      Pick up your order
+                    </span>
+                  </div>
+                  <span className="text-ink-muted">—</span>
+                </Radio>
+              </RadioGroup>
+            )}
 
-                    return (
-                      <Radio
-                        key={option.id}
-                        value={option.id}
-                        data-testid="delivery-option-radio"
-                        disabled={isDisabled}
-                        className={clx(
-                          "flex items-center justify-between text-small-regular cursor-pointer py-4 border rounded-rounded px-8 mb-2 hover:shadow-borders-interactive-with-active",
-                          {
-                            "border-ui-border-interactive":
-                              option.id === shippingMethodId,
-                            "hover:shadow-brders-none cursor-not-allowed":
-                              isDisabled,
-                          }
-                        )}
-                      >
-                        <div className="flex items-center gap-x-4">
-                          <MedusaRadio
-                            checked={option.id === shippingMethodId}
-                          />
-                          <span className="text-base-regular">
-                            {option.name}
-                          </span>
-                        </div>
-                        <span className="justify-self-end text-ui-fg-base">
-                          {option.price_type === "flat" ? (
-                            convertToLocale({
-                              amount: option.amount!,
-                              currency_code: cart?.currency_code,
-                            })
-                          ) : calculatedPricesMap[option.id] ? (
-                            convertToLocale({
-                              amount: calculatedPricesMap[option.id],
-                              currency_code: cart?.currency_code,
-                            })
-                          ) : isLoadingPrices ? (
-                            <Loader />
-                          ) : (
-                            "-"
-                          )}
-                        </span>
-                      </Radio>
-                    )
-                  })}
-                </RadioGroup>
-              </div>
-            </div>
+            <RadioGroup
+              value={shippingMethodId}
+              onChange={(v) => {
+                if (v) {
+                  void handleSetShippingMethod(v, "shipping")
+                }
+              }}
+              className="flex flex-col gap-2.5"
+            >
+              {_shippingMethods?.map((option) => {
+                const isDisabled =
+                  option.price_type === "calculated" &&
+                  !isLoadingPrices &&
+                  typeof calculatedPricesMap[option.id] !== "number"
+                const isSelected = option.id === shippingMethodId
+
+                return (
+                  <Radio
+                    key={option.id}
+                    value={option.id}
+                    data-testid="delivery-option-radio"
+                    disabled={isDisabled}
+                    className={clx(
+                      "flex min-h-[56px] cursor-pointer items-center justify-between gap-4 rounded-lg border px-4 py-3 text-sm transition-colors",
+                      isSelected
+                        ? "border-accent bg-accent-tint/50"
+                        : "border-line bg-canvas hover:border-line-strong",
+                      isDisabled && "cursor-not-allowed opacity-50"
+                    )}
+                  >
+                    <div className="flex items-center gap-3">
+                      <MedusaRadio checked={isSelected} />
+                      <span className="font-medium text-ink">{option.name}</span>
+                    </div>
+                    <span className="shrink-0 font-medium text-ink tabular-nums">
+                      {option.price_type === "flat" ? (
+                        convertToLocale({
+                          amount: option.amount ?? 0,
+                          currency_code: cart.currency_code,
+                        })
+                      ) : typeof calculatedPricesMap[option.id] ===
+                        "number" ? (
+                        convertToLocale({
+                          amount: calculatedPricesMap[option.id],
+                          currency_code: cart.currency_code,
+                        })
+                      ) : isLoadingPrices ? (
+                        <Loader className="animate-spin" aria-label="Loading price" />
+                      ) : (
+                        "—"
+                      )}
+                    </span>
+                  </Radio>
+                )
+              })}
+            </RadioGroup>
           </div>
 
           {showPickupOptions === PICKUP_OPTION_ON && (
-            <div className="grid">
-              <div className="flex flex-col">
-                <span className="font-medium txt-medium text-ui-fg-base">
-                  Store
-                </span>
-                <span className="mb-4 text-ui-fg-muted txt-medium">
-                  Choose a store near you
-                </span>
-              </div>
-              <div data-testid="delivery-options-container">
-                <div className="pb-8 md:pt-0 pt-2">
-                  <RadioGroup
-                    value={shippingMethodId}
-                    onChange={(v) => {
-                      if (v) {
-                        return handleSetShippingMethod(v, "pickup")
-                      }
-                    }}
-                  >
-                    {_pickupMethods?.map((option) => {
-                      return (
-                        <Radio
-                          key={option.id}
-                          value={option.id}
-                          disabled={option.insufficient_inventory}
-                          data-testid="delivery-option-radio"
-                          className={clx(
-                            "flex items-center justify-between text-small-regular cursor-pointer py-4 border rounded-rounded px-8 mb-2 hover:shadow-borders-interactive-with-active",
-                            {
-                              "border-ui-border-interactive":
-                                option.id === shippingMethodId,
-                              "hover:shadow-brders-none cursor-not-allowed":
-                                option.insufficient_inventory,
-                            }
-                          )}
-                        >
-                          <div className="flex items-start gap-x-4">
-                            <MedusaRadio
-                              checked={option.id === shippingMethodId}
-                            />
-                            <div className="flex flex-col">
-                              <span className="text-base-regular">
-                                {option.name}
-                              </span>
-                              <span className="text-base-regular text-ui-fg-muted">
-                                {formatAddress(
-                                  (option as unknown as { service_zone?: { fulfillment_set?: { location?: { address: HttpTypes.StoreCartAddress } } } }).service_zone?.fulfillment_set?.location
-                                    ?.address as HttpTypes.StoreCartAddress
-                                )}
-                              </span>
-                            </div>
-                          </div>
-                          <span className="justify-self-end text-ui-fg-base">
-                            {convertToLocale({
-                              amount: option.amount!,
-                              currency_code: cart?.currency_code,
-                            })}
+            <div className="flex flex-col gap-3">
+              <p className="text-sm font-medium text-ink">Pickup location</p>
+              <RadioGroup
+                value={shippingMethodId}
+                onChange={(v) => {
+                  if (v) {
+                    void handleSetShippingMethod(v, "pickup")
+                  }
+                }}
+                className="flex flex-col gap-2.5"
+              >
+                {_pickupMethods?.map((option) => {
+                  const isSelected = option.id === shippingMethodId
+                  return (
+                    <Radio
+                      key={option.id}
+                      value={option.id}
+                      disabled={option.insufficient_inventory}
+                      data-testid="delivery-option-radio"
+                      className={clx(
+                        "flex min-h-[56px] cursor-pointer items-center justify-between gap-4 rounded-lg border px-4 py-3 text-sm transition-colors",
+                        isSelected
+                          ? "border-accent bg-accent-tint/50"
+                          : "border-line bg-canvas hover:border-line-strong",
+                        option.insufficient_inventory &&
+                          "cursor-not-allowed opacity-50"
+                      )}
+                    >
+                      <div className="flex items-start gap-3">
+                        <MedusaRadio checked={isSelected} />
+                        <div className="flex flex-col gap-0.5">
+                          <span className="font-medium text-ink">
+                            {option.name}
                           </span>
-                        </Radio>
-                      )
-                    })}
-                  </RadioGroup>
-                </div>
-              </div>
+                          <span className="text-xs text-ink-secondary">
+                            {formatAddress(
+                              (
+                                option as unknown as {
+                                  service_zone?: {
+                                    fulfillment_set?: {
+                                      location?: {
+                                        address: HttpTypes.StoreCartAddress
+                                      }
+                                    }
+                                  }
+                                }
+                              ).service_zone?.fulfillment_set?.location
+                                ?.address as HttpTypes.StoreCartAddress
+                            )}
+                          </span>
+                        </div>
+                      </div>
+                      <span className="shrink-0 font-medium text-ink tabular-nums">
+                        {convertToLocale({
+                          amount: option.amount ?? 0,
+                          currency_code: cart.currency_code,
+                        })}
+                      </span>
+                    </Radio>
+                  )
+                })}
+              </RadioGroup>
             </div>
           )}
 
+          <ErrorMessage
+            error={error}
+            data-testid="delivery-option-error-message"
+          />
+
           <div>
-            <ErrorMessage
-              error={error}
-              data-testid="delivery-option-error-message"
-            />
             <Button
+              type="button"
+              variant="accent"
               size="large"
-              className="mt"
+              className="w-full sm:w-auto"
               onClick={handleSubmit}
               isLoading={isLoading}
               disabled={!cart.shipping_methods?.[0]}
@@ -432,29 +415,20 @@ const Shipping: React.FC<ShippingProps> = ({
               Continue to payment
             </Button>
           </div>
-        </>
-      ) : (
-        <div>
-          <div className="text-small-regular">
-            {cart && (cart.shipping_methods?.length ?? 0) > 0 && (
-              <div className="flex flex-col w-1/3">
-                <Text className="txt-medium-plus text-ui-fg-base mb-1">
-                  Method
-                </Text>
-                <Text className="txt-medium text-ui-fg-subtle">
-                  {cart.shipping_methods!.at(-1)!.name}{" "}
-                  {convertToLocale({
-                    amount: cart.shipping_methods!.at(-1)!.amount!,
-                    currency_code: cart?.currency_code,
-                  })}
-                </Text>
-              </div>
-            )}
-          </div>
         </div>
-      )}
-      <Divider className="mt-8" />
-    </div>
+      ) : (cart.shipping_methods?.length ?? 0) > 0 ? (
+        <div className="flex flex-col gap-0.5 text-sm">
+          <p className="mb-1 font-medium text-ink">Method</p>
+          <p className="text-ink-secondary tabular-nums">
+            {cart.shipping_methods!.at(-1)!.name}{" "}
+            {convertToLocale({
+              amount: cart.shipping_methods!.at(-1)!.amount ?? 0,
+              currency_code: cart.currency_code,
+            })}
+          </p>
+        </div>
+      ) : null}
+    </section>
   )
 }
 

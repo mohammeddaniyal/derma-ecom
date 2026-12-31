@@ -1,6 +1,11 @@
 import assert from "node:assert/strict"
 import test from "node:test"
-import { getCheckoutStep, resolveCheckoutStep } from "../checkout"
+import {
+  getCheckoutStep,
+  readAddressFromFormData,
+  resolveCheckoutRedirectCountry,
+  resolveCheckoutStep,
+} from "../checkout"
 import { getPricesForVariant } from "../get-product-price"
 import { convertToLocale, getDefaultLocaleForCurrency } from "../money"
 import { getRegionPolicies } from "../store-policies"
@@ -374,4 +379,39 @@ test("extractProductDetails omits missing fields and parses verified skincare me
     { label: "Country of origin", value: "India" },
     { label: "Weight", value: "120 g" },
   ])
+})
+
+test("readAddressFromFormData preserves optional address_2 and trims fields", () => {
+  const formData = new FormData()
+  formData.set("shipping_address.first_name", "  Aarav ")
+  formData.set("shipping_address.last_name", " Mehta ")
+  formData.set("shipping_address.address_1", "12 MG Road")
+  formData.set("shipping_address.address_2", " Apt 4B, Near Metro ")
+  formData.set("shipping_address.postal_code", "560001")
+  formData.set("shipping_address.city", "Bengaluru")
+  formData.set("shipping_address.province", "Karnataka")
+  formData.set("shipping_address.country_code", "IN")
+  formData.set("shipping_address.phone", "9876543210")
+
+  const parsed = readAddressFromFormData(formData, "shipping_address")
+  assert.deepEqual(parsed, {
+    first_name: "Aarav",
+    last_name: "Mehta",
+    address_1: "12 MG Road",
+    address_2: "Apt 4B, Near Metro",
+    company: "",
+    postal_code: "560001",
+    city: "Bengaluru",
+    country_code: "in",
+    province: "Karnataka",
+    phone: "9876543210",
+  })
+})
+
+test("resolveCheckoutRedirectCountry never emits null or invalid country codes", () => {
+  assert.equal(resolveCheckoutRedirectCountry("IN", "us"), "in")
+  assert.equal(resolveCheckoutRedirectCountry("", "in"), "in")
+  assert.equal(resolveCheckoutRedirectCountry(null, null), "in")
+  assert.equal(resolveCheckoutRedirectCountry("null", "in"), "in")
+  assert.equal(resolveCheckoutRedirectCountry("invalid", "de"), "de")
 })

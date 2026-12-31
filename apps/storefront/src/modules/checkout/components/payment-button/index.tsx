@@ -156,7 +156,9 @@ const StripePaymentButton = ({
       <Button
         disabled={disabled || notReady}
         onClick={handlePayment}
+        variant="accent"
         size="large"
+        className="w-full sm:w-auto"
         isLoading={submitting}
         data-testid={dataTestId}
       >
@@ -196,7 +198,9 @@ const ManualTestPaymentButton = ({ notReady }: { notReady: boolean }) => {
         disabled={notReady}
         isLoading={submitting}
         onClick={handlePayment}
+        variant="accent"
         size="large"
+        className="w-full sm:w-auto"
         data-testid="submit-order-button"
       >
         Place order
