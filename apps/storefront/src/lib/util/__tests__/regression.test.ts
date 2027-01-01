@@ -380,6 +380,19 @@ test("extractProductDetails omits missing fields and parses verified skincare me
     { label: "Country of origin", value: "India" },
     { label: "Weight", value: "120 g" },
   ])
+
+  const withKeyIngredients = extractProductDetails({
+    id: "prod_key_ing",
+    metadata: {
+      key_ingredients: "Niacinamide 5%, Zinc PCA",
+      how_to_use: "Apply 2–3 drops onto clean skin.",
+    },
+  } as never)
+  assert.equal(withKeyIngredients.ingredients, "Niacinamide 5%, Zinc PCA")
+  assert.equal(
+    withKeyIngredients.howToUse,
+    "Apply 2–3 drops onto clean skin."
+  )
 })
 
 test("readAddressFromFormData preserves optional address_2 and trims fields", () => {

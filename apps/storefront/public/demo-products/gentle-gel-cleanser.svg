@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 800 800" role="img" aria-label="Ruh Gentle Gel Cleanser 100 ml">
+  <rect width="800" height="800" fill="#FFFFFF"/>
+  <!-- Contact shadow -->
+  <ellipse cx="400" cy="672" rx="142" ry="18" fill="#D5D0C7"/>
+  <!-- Pump actuator -->
+  <path d="M352 150h128c10 0 18 8 18 18v12H352v-30z" fill="#161615"/>
+  <rect x="372" y="138" width="56" height="18" rx="4" fill="#161615"/>
+  <rect x="389" y="176" width="22" height="30" fill="#1F4E4A"/>
+  <!-- Neck collar -->
+  <rect x="358" y="206" width="84" height="34" rx="5" fill="#161615"/>
+  <!-- Bottle shoulder & cylinder body -->
+  <path d="M358 240h84l44 38c11 9 18 23 18 38v330c0 16-13 28-29 28H325c-16 0-29-12-29-28V316c0-15 7-29 18-38l44-38z" fill="#D7D2C8"/>
+  <!-- Subtle cylinder edge shading -->
+  <rect x="296" y="316" width="26" height="356" rx="12" fill="#C4BEB2" opacity="0.55"/>
+  <rect x="478" y="316" width="26" height="356" rx="12" fill="#C4BEB2" opacity="0.4"/>
+  <!-- Clinical label -->
+  <rect x="314" y="346" width="172" height="260" rx="4" fill="#FFFFFF" stroke="#B9B3A8" stroke-width="1.5"/>
+  <rect x="314" y="346" width="172" height="8" fill="#1F4E4A"/>
+  <!-- Label typography -->
+  <text x="400" y="400" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="26" font-weight="700" letter-spacing="3" fill="#161615">RUH</text>
+  <text x="400" y="424" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="16" font-weight="600" fill="#1F4E4A">روح</text>
+  <line x1="348" y1="444" x2="452" y2="444" stroke="#D5D0C7" stroke-width="1.5"/>
+  <text x="400" y="476" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="600" letter-spacing="0.8" fill="#161615">GENTLE GEL</text>
+  <text x="400" y="496" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="600" letter-spacing="0.8" fill="#161615">CLEANSER</text>
+  <text x="400" y="534" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="10.5" font-weight="500" letter-spacing="1.2" fill="#4A4A48">BARRIER CARE</text>
+  <text x="400" y="551" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="10.5" font-weight="500" letter-spacing="1.2" fill="#636360">FRAGRANCE-FREE</text>
+  <text x="400" y="586" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="600" letter-spacing="1" fill="#1F4E4A">100 ml</text>
+</svg>

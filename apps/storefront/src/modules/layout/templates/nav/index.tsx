@@ -6,6 +6,7 @@ import { listRegions } from "@lib/data/regions"
 import { BRAND_NAME } from "@lib/util/brand"
 import { getDefaultCountryCode } from "@lib/util/site"
 import { StoreRegion } from "@medusajs/types"
+import BrandLogo from "@modules/common/components/brand-logo"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import CartButton from "@modules/layout/components/cart-button"
 import Search from "@modules/layout/components/search"
@@ -44,10 +45,11 @@ export default async function Nav() {
 
           <LocalizedClientLink
             href="/"
-            className="hidden lg:inline-flex min-h-[44px] items-center font-display text-base font-semibold tracking-[0.04em] text-ink uppercase hover:text-accent transition-colors"
+            aria-label={BRAND_NAME}
+            className="hidden lg:inline-flex min-h-[44px] items-center hover:opacity-80 transition-opacity"
             data-testid="nav-store-link"
           >
-            {BRAND_NAME}
+            <BrandLogo tone="light" />
           </LocalizedClientLink>
 
           <div className="hidden lg:flex items-center gap-1 h-full">
@@ -64,9 +66,10 @@ export default async function Nav() {
         <div className="flex items-center justify-center lg:hidden">
           <LocalizedClientLink
             href="/"
-            className="inline-flex min-h-[44px] items-center font-display text-base font-semibold tracking-[0.04em] text-ink uppercase hover:text-accent transition-colors"
+            aria-label={BRAND_NAME}
+            className="inline-flex min-h-[44px] items-center hover:opacity-80 transition-opacity"
           >
-            {BRAND_NAME}
+            <BrandLogo tone="light" size="sm" />
           </LocalizedClientLink>
         </div>
 

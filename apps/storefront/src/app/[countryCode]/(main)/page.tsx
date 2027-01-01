@@ -5,7 +5,13 @@ import { listCategories } from "@lib/data/categories"
 import { listCollections } from "@lib/data/collections"
 import { listProducts } from "@lib/data/products"
 import { getRegion, listRegions } from "@lib/data/regions"
-import { BRAND_COUNTRY_LABEL, BRAND_NAME, BRAND_TAGLINE } from "@lib/util/brand"
+import {
+  BRAND_COUNTRY_LABEL,
+  BRAND_NAME,
+  BRAND_NAME_ARABIC,
+  BRAND_QUOTE,
+  BRAND_TAGLINE,
+} from "@lib/util/brand"
 import { toJsonLd } from "@lib/util/product-structured-data"
 import { getSiteOrigin, listCountryCodes, STORE_NAME } from "@lib/util/site"
 import { buildRegionsReturnPolicies } from "@lib/util/store-policies"
@@ -13,6 +19,7 @@ import LocalizedClientLink from "@modules/common/components/localized-client-lin
 import CategoryGrid from "@modules/home/components/category-grid"
 import FeaturedProducts from "@modules/home/components/featured-products"
 import Hero from "@modules/home/components/hero"
+import Marquee from "@modules/home/components/marquee"
 
 export const dynamic = "force-static"
 export const revalidate = 60
@@ -140,45 +147,44 @@ export default async function Home(props: {
       />
       <Hero hasCategories={hasCategories} />
 
+      <Marquee />
+
+      <CategoryGrid categories={categories} />
+
       <FeaturedProducts
         collections={safeCollections}
         region={region}
         fallbackProducts={fallbackProducts}
       />
 
-      <CategoryGrid categories={categories} />
-
       <section
         aria-labelledby="about-heading"
         className="w-full border-y border-line bg-surface"
       >
-        <div className="content-container grid grid-cols-1 gap-6 py-12 md:grid-cols-12 md:items-center md:gap-10 md:py-16">
-          <div className="md:col-span-5">
-            <p className="mb-2 text-xs font-semibold uppercase tracking-[0.08em] text-ink-muted">
-              About {BRAND_NAME}
-            </p>
-            <h2
-              id="about-heading"
-              className="font-display text-2xl font-semibold tracking-[-0.01em] text-ink md:text-[28px]"
-            >
-              Straightforward everyday shopping
-            </h2>
-          </div>
-          <div className="flex flex-col gap-4 md:col-span-7">
-            <p className="max-w-2xl text-base leading-6 text-ink-secondary">
-              {BRAND_TAGLINE ||
-                `This storefront is designed for clear product browsing, transparent INR pricing, and simple ordering for customers in ${BRAND_COUNTRY_LABEL.split("·")[0].trim()}.`}
-            </p>
-            <div>
-              <LocalizedClientLink
-                href="/store"
-                className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-medium text-accent hover:text-accent-hover underline-offset-4 hover:underline"
-              >
-                Explore the catalogue
-                <ArrowRightMini aria-hidden="true" />
-              </LocalizedClientLink>
-            </div>
-          </div>
+        <div className="content-container flex flex-col items-start gap-6 py-16 md:items-center md:py-24 md:text-center">
+          <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-accent-ink">
+            <span>{BRAND_NAME.toUpperCase()}</span>
+            <span aria-hidden="true" className="text-accent/60">
+              ·
+            </span>
+            <span lang="ar" dir="rtl" aria-hidden="true" className="text-sm">
+              {BRAND_NAME_ARABIC}
+            </span>
+          </p>
+          <h2 id="about-heading" className="sr-only">
+            About {BRAND_NAME}
+          </h2>
+          <blockquote className="max-w-3xl font-display text-2xl font-medium leading-[1.35] tracking-[-0.015em] text-ink sm:text-[28px] md:text-[32px]">
+            &ldquo;{BRAND_QUOTE}&rdquo;
+          </blockquote>
+          <p className="text-sm text-ink-muted">{BRAND_COUNTRY_LABEL}</p>
+          <LocalizedClientLink
+            href="/store"
+            className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-medium text-accent hover:text-accent-hover underline-offset-4 hover:underline"
+          >
+            Explore the catalogue
+            <ArrowRightMini aria-hidden="true" />
+          </LocalizedClientLink>
         </div>
       </section>
 

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 800 800" role="img" aria-label="Ruh Lightweight Fluid Sunscreen SPF 50 50 ml">
+  <rect width="800" height="800" fill="#FFFFFF"/>
+  <!-- Contact shadow -->
+  <ellipse cx="400" cy="672" rx="124" ry="16" fill="#D5D0C7"/>
+  <!-- Standing squeeze tube crimped top -->
+  <rect x="292" y="168" width="216" height="24" rx="4" fill="#161615"/>
+  <line x1="298" y1="180" x2="502" y2="180" stroke="#333330" stroke-width="2"/>
+  <!-- Tube body tapering to cap -->
+  <path d="M294 192h212l-30 374c-2 18-16 32-34 32h-84c-18 0-32-14-34-32L294 192z" fill="#D7D2C8"/>
+  <!-- Subtle edge shading -->
+  <path d="M294 192h28l24 406h-22l-30-406z" fill="#C4BEB2" opacity="0.5"/>
+  <path d="M478 192h28l-30 406h-22l24-406z" fill="#C4BEB2" opacity="0.4"/>
+  <!-- Slate-teal band -->
+  <path d="M300 264h200l-3 36H303l-3-36z" fill="#1F4E4A"/>
+  <!-- Flip cap base -->
+  <rect x="342" y="598" width="116" height="74" rx="8" fill="#161615"/>
+  <line x1="342" y1="646" x2="458" y2="646" stroke="#3D3D3A" stroke-width="2"/>
+  <!-- Clinical label -->
+  <rect x="322" y="332" width="156" height="226" rx="4" fill="#FFFFFF" stroke="#B9B3A8" stroke-width="1.5"/>
+  <!-- Label typography -->
+  <text x="400" y="378" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="24" font-weight="700" letter-spacing="3" fill="#161615">RUH</text>
+  <text x="400" y="400" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="15" font-weight="600" fill="#1F4E4A">روح</text>
+  <line x1="350" y1="418" x2="450" y2="418" stroke="#D5D0C7" stroke-width="1.5"/>
+  <text x="400" y="448" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="600" letter-spacing="0.8" fill="#161615">FLUID</text>
+  <text x="400" y="468" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="600" letter-spacing="0.8" fill="#161615">SUNSCREEN</text>
+  <text x="400" y="498" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="18" font-weight="700" letter-spacing="1" fill="#1F4E4A">SPF 50</text>
+  <text x="400" y="534" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="600" letter-spacing="1" fill="#4A4A48">50 ml</text>
+</svg>

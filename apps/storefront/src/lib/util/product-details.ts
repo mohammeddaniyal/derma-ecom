@@ -100,7 +100,9 @@ export const extractProductDetails = (
   ])
 
   const ingredients =
-    asNonEmptyString(metadata.ingredients) ?? asNonEmptyString(metadata.inci)
+    asNonEmptyString(metadata.ingredients) ??
+    asNonEmptyString(metadata.key_ingredients) ??
+    asNonEmptyString(metadata.inci)
 
   const howToUse =
     asNonEmptyString(metadata.how_to_use) ??

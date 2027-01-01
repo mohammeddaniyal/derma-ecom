@@ -3,9 +3,11 @@ import { listCollections } from "@lib/data/collections"
 import {
   BRAND_COUNTRY_LABEL,
   BRAND_NAME,
+  BRAND_QUOTE,
   BRAND_SUPPORT_EMAIL,
   BRAND_TAGLINE,
 } from "@lib/util/brand"
+import BrandLogo from "@modules/common/components/brand-logo"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 
 export default async function Footer() {
@@ -28,17 +30,17 @@ export default async function Footer() {
           <div className="flex flex-col gap-3">
             <LocalizedClientLink
               href="/"
-              className="inline-flex min-h-[44px] w-fit items-center font-display text-base font-semibold tracking-[0.04em] uppercase text-on-dark hover:text-white transition-colors"
+              aria-label={BRAND_NAME}
+              className="inline-flex min-h-[44px] w-fit items-center hover:opacity-85 transition-opacity"
             >
-              {BRAND_NAME}
+              <BrandLogo tone="dark" />
             </LocalizedClientLink>
-            {BRAND_TAGLINE ? (
-              <p className="max-w-xs text-sm leading-6 text-on-dark-muted">
-                {BRAND_TAGLINE}
-              </p>
-            ) : (
-              <p className="max-w-xs text-sm leading-6 text-on-dark-muted">
-                {BRAND_COUNTRY_LABEL}
+            <p className="max-w-xs text-sm font-medium leading-6 text-on-dark">
+              {BRAND_TAGLINE || BRAND_COUNTRY_LABEL}
+            </p>
+            {BRAND_QUOTE && (
+              <p className="max-w-xs text-xs leading-5 text-on-dark-muted">
+                {BRAND_QUOTE}
               </p>
             )}
           </div>

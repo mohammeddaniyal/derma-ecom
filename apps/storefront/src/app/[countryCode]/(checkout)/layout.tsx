@@ -1,4 +1,5 @@
 import { BRAND_COUNTRY_LABEL, BRAND_NAME } from "@lib/util/brand"
+import BrandLogo from "@modules/common/components/brand-logo"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import ChevronDown from "@modules/common/icons/chevron-down"
 
@@ -28,10 +29,11 @@ export default function CheckoutLayout({
           </LocalizedClientLink>
           <LocalizedClientLink
             href="/"
-            className="inline-flex min-h-[44px] items-center font-display text-base font-semibold tracking-[0.04em] text-ink uppercase hover:text-accent transition-colors"
+            aria-label={BRAND_NAME}
+            className="inline-flex min-h-[44px] items-center hover:opacity-80 transition-opacity"
             data-testid="store-link"
           >
-            {BRAND_NAME}
+            <BrandLogo tone="light" size="sm" />
           </LocalizedClientLink>
           <div className="flex flex-1 basis-0 justify-end">
             <span className="hidden sm:inline text-xs text-ink-muted">

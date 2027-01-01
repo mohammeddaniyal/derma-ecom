@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 800 800" role="img" aria-label="Ruh Niacinamide 5% Daily Serum 30 ml">
+  <rect width="800" height="800" fill="#FFFFFF"/>
+  <!-- Contact shadow -->
+  <ellipse cx="400" cy="672" rx="118" ry="16" fill="#D5D0C7"/>
+  <!-- Dropper bulb -->
+  <path d="M372 232v-36c0-16 12-28 28-28s28 12 28 28v36h-56z" fill="#161615"/>
+  <!-- Dropper collar -->
+  <rect x="352" y="232" width="96" height="44" rx="5" fill="#1F4E4A"/>
+  <line x1="352" y1="254" x2="448" y2="254" stroke="#163936" stroke-width="2"/>
+  <!-- Bottle shoulder & body (dark smoked glass aesthetic) -->
+  <path d="M352 276h96l34 32c10 9 16 22 16 36v302c0 16-13 28-29 28H331c-16 0-29-12-29-28V344c0-14 6-27 16-36l34-32z" fill="#232322"/>
+  <!-- Subtle glass highlights -->
+  <rect x="314" y="344" width="16" height="312" rx="8" fill="#3D3D3A" opacity="0.55"/>
+  <rect x="470" y="344" width="14" height="312" rx="7" fill="#161615" opacity="0.5"/>
+  <!-- Clinical label -->
+  <rect x="318" y="376" width="164" height="236" rx="4" fill="#FFFFFF"/>
+  <rect x="318" y="376" width="164" height="8" fill="#1F4E4A"/>
+  <!-- Label typography -->
+  <text x="400" y="424" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="24" font-weight="700" letter-spacing="3" fill="#161615">RUH</text>
+  <text x="400" y="446" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="15" font-weight="600" fill="#1F4E4A">روح</text>
+  <line x1="350" y1="464" x2="450" y2="464" stroke="#D5D0C7" stroke-width="1.5"/>
+  <text x="400" y="494" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="13.5" font-weight="600" letter-spacing="0.8" fill="#161615">NIACINAMIDE 5%</text>
+  <text x="400" y="514" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="600" letter-spacing="0.8" fill="#161615">DAILY SERUM</text>
+  <text x="400" y="548" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="10.5" font-weight="500" letter-spacing="1.2" fill="#4A4A48">OIL CONTROL</text>
+  <text x="400" y="590" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="600" letter-spacing="1" fill="#1F4E4A">30 ml</text>
+</svg>

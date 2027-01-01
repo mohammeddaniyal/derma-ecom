@@ -10,6 +10,7 @@ import {
 import { BRAND_COUNTRY_LABEL, BRAND_NAME } from "@lib/util/brand"
 import { BarsThree, XMark } from "@medusajs/icons"
 import { HttpTypes } from "@medusajs/types"
+import BrandLogo from "@modules/common/components/brand-logo"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import { Locale } from "@lib/data/locales"
 import { Fragment, useState } from "react"
@@ -81,8 +82,9 @@ const SideMenu = (_props: SideMenuProps) => {
                 >
                   <div>
                     <div className="flex items-center justify-between border-b border-line pb-4">
-                      <DialogTitle className="font-display text-base font-semibold tracking-[0.04em] uppercase text-ink">
-                        {BRAND_NAME}
+                      <DialogTitle className="flex items-center">
+                        <span className="sr-only">{BRAND_NAME}</span>
+                        <BrandLogo tone="light" size="sm" />
                       </DialogTitle>
                       <button
                         type="button"

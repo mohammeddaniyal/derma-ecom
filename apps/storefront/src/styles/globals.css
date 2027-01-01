@@ -96,6 +96,32 @@
   input[type="search"]::-webkit-search-results-decoration {
     -webkit-appearance: none;
   }
+
+  .ruh-marquee-track {
+    display: flex;
+    width: max-content;
+    animation: ruh-marquee 28s linear infinite;
+  }
+
+  .ruh-marquee:hover .ruh-marquee-track,
+  .ruh-marquee:focus-within .ruh-marquee-track {
+    animation-play-state: paused;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ruh-marquee-track {
+      animation: none;
+    }
+  }
+}
+
+@keyframes ruh-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
 }
 
 @layer components {

@@ -1,6 +1,12 @@
+import Image from "next/image"
+
+import {
+  BRAND_NAME,
+  BRAND_NAME_ARABIC,
+  BRAND_TAGLINE,
+} from "@lib/util/brand"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import { buttonClassName } from "@modules/common/components/ui"
-import { BRAND_COUNTRY_LABEL, BRAND_TAGLINE } from "@lib/util/brand"
 
 type HeroProps = {
   hasCategories?: boolean
@@ -10,22 +16,28 @@ const Hero = ({ hasCategories = false }: HeroProps) => {
   return (
     <section
       aria-labelledby="hero-heading"
-      className="w-full border-b border-line bg-surface"
+      className="w-full border-b border-line bg-frame"
     >
-      <div className="content-container grid min-h-[420px] grid-cols-1 items-center gap-8 py-12 md:min-h-[480px] md:grid-cols-12 md:gap-10 md:py-16 lg:min-h-[520px] lg:py-20">
-        <div className="flex flex-col items-start gap-5 md:col-span-6 lg:col-span-6">
-          <p className="text-xs font-semibold uppercase tracking-[0.08em] text-accent-ink">
-            {BRAND_COUNTRY_LABEL}
+      <div className="content-container grid grid-cols-1 items-center gap-8 py-12 md:grid-cols-12 md:gap-10 md:py-16 lg:gap-12 lg:py-20">
+        <div className="flex flex-col items-start gap-5 md:col-span-5 lg:col-span-5">
+          <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-accent-ink">
+            <span>{BRAND_NAME.toUpperCase()}</span>
+            <span aria-hidden="true" className="text-accent/60">
+              ·
+            </span>
+            <span lang="ar" dir="rtl" aria-hidden="true" className="text-sm font-semibold">
+              {BRAND_NAME_ARABIC}
+            </span>
           </p>
           <h1
             id="hero-heading"
-            className="font-display text-[32px] font-semibold leading-[1.15] tracking-[-0.02em] text-ink sm:text-[40px] lg:text-[48px]"
+            className="font-display text-[34px] font-bold leading-[1.12] tracking-[-0.025em] text-ink sm:text-[42px] lg:text-[50px]"
           >
-            Everyday skincare essentials
+            {BRAND_TAGLINE || "Essential care, every day."}
           </h1>
-          <p className="max-w-lg text-base leading-6 text-ink-secondary md:text-[17px] md:leading-7">
-            {BRAND_TAGLINE ||
-              "Explore the current catalogue with clear product details and straightforward pricing in INR."}
+          <p className="max-w-md text-base leading-6 text-ink-secondary md:text-[17px] md:leading-7">
+            Thoughtfully pared-back daily skincare essentials with clear
+            formulations and straightforward pricing in INR.
           </p>
           <div className="flex flex-wrap items-center gap-3 pt-2">
             <LocalizedClientLink
@@ -36,7 +48,7 @@ const Hero = ({ hasCategories = false }: HeroProps) => {
               })}
               data-testid="hero-shop-cta"
             >
-              Shop all products
+              Shop All
             </LocalizedClientLink>
             {hasCategories && (
               <a
@@ -53,20 +65,16 @@ const Hero = ({ hasCategories = false }: HeroProps) => {
           </div>
         </div>
 
-        <div className="md:col-span-6 lg:col-span-6 flex justify-center md:justify-end">
-          <div
-            className="relative aspect-square w-full max-w-[440px] overflow-hidden rounded-2xl border border-line-strong/25 bg-frame"
-            aria-hidden="true"
-          >
-            <div className="absolute inset-0 flex items-center justify-center p-10">
-              <div className="relative flex h-full w-full items-center justify-center">
-                <div className="h-[78%] w-[78%] rounded-full border border-line-strong/30 bg-surface/70" />
-                <div className="absolute h-[50%] w-[50%] rounded-full border border-accent/25 bg-accent-tint/80" />
-                <div className="absolute h-[20%] w-[20%] rounded-full bg-accent/10" />
-                <div className="absolute h-px w-[92%] bg-line-strong/25" />
-                <div className="absolute h-[92%] w-px bg-line-strong/25" />
-              </div>
-            </div>
+        <div className="md:col-span-7 lg:col-span-7">
+          <div className="relative aspect-[4/5] w-full overflow-hidden rounded-2xl border border-line/80 bg-frame sm:aspect-[16/10] md:aspect-[16/10] lg:aspect-[16/9]">
+            <Image
+              src="/demo-products/hero-ruh.svg"
+              alt={`${BRAND_NAME} everyday skincare collection`}
+              fill
+              priority
+              sizes="(max-width: 767px) 100vw, (max-width: 1320px) 58vw, 760px"
+              className="object-cover object-center"
+            />
           </div>
         </div>
       </div>
