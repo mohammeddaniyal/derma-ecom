@@ -72,6 +72,15 @@ export function buildLabelFilterHref(labelValue: string): string {
 }
 
 /**
+ * Builds the InstantSearch default-routing URL for pre-filling `/store` with a
+ * search query (e.g. `Niacinamide` or `Salicylic`).
+ */
+export function buildSearchQueryHref(query: string): string {
+  const key = encodeURIComponent(`${PRODUCT_INDEX_NAME}[query]`)
+  return `/store?${key}=${encodeURIComponent(query.trim())}`
+}
+
+/**
  * Groups indexed product tags (`labels[]`) by an optional `Group:Value` prefix
  * so skincare facets such as `Skin Type:Oily` or `Concern:Hydration` appear in
  * dedicated sections once real D-04 product tags exist. Returns an empty array
@@ -89,7 +98,7 @@ export function groupLabelFacets(items: LabelFacetItem[]): LabelFacetGroup[] {
     const hasPrefix = separator > 0 && separator < item.label.length - 1
     const title = hasPrefix ? item.label.slice(0, separator).trim() : "Tags"
     const displayLabel = hasPrefix
-      ? item.label.slice(separator + 1).trim()
+      ? toTitleCase(item.label.slice(separator + 1))
       : item.label
     const key = title.toLowerCase()
 

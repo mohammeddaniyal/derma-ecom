@@ -21,6 +21,7 @@ import ConcernGrid from "@modules/home/components/concern-grid"
 import FaqSection from "@modules/home/components/faq-section"
 import FeaturedProducts from "@modules/home/components/featured-products"
 import Hero from "@modules/home/components/hero"
+import KeyActives from "@modules/home/components/key-actives"
 import Marquee from "@modules/home/components/marquee"
 import RoutineStrip from "@modules/home/components/routine-strip"
 
@@ -103,7 +104,7 @@ export default async function Home(props: {
         regionId: region.id,
         queryParams: {
           limit: 8,
-          fields: "*variants.calculated_price,*tags",
+          fields: "*variants.calculated_price,+variants.inventory_quantity,*tags",
         },
       })
         .then(({ response }) => response.products ?? [])
@@ -162,7 +163,9 @@ export default async function Home(props: {
 
       <ConcernGrid />
 
-      <RoutineStrip />
+      <KeyActives />
+
+      <RoutineStrip categories={categories} />
 
       <section
         aria-labelledby="about-heading"

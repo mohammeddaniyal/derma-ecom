@@ -225,6 +225,13 @@ const DEMO_SKUS: DemoSku[] = [
   },
 ]
 
+const toSkinTypeTags = (skinTypeCsv: string): string[] =>
+  skinTypeCsv
+    .split(",")
+    .map((part) => part.trim().toLowerCase().replace(/\s+/g, "-"))
+    .filter(Boolean)
+    .map((slug) => `skin type:${slug}`)
+
 export default async function seedRuhDemo({ container }: ExecArgs) {
   const logger = container.resolve(ContainerRegistrationKeys.LOGGER)
   const query = container.resolve(ContainerRegistrationKeys.QUERY)
@@ -334,12 +341,17 @@ export default async function seedRuhDemo({ container }: ExecArgs) {
     logger.info(`Created collection "${DEMO_COLLECTION.title}" (${collectionId}).`)
   }
 
-  // 4. Ensure `concern:*` tags exist
+  // 4. Ensure `concern:*` and derived `skin type:*` tags exist
+  const derivedSkinTypeTags = Array.from(
+    new Set(DEMO_SKUS.flatMap((sku) => toSkinTypeTags(sku.metadata.skin_type)))
+  )
+  const requiredTagValues = [...DEMO_TAGS, ...derivedSkinTypeTags]
+
   const { data: existingTags } = await query.graph({
     entity: "product_tag",
     fields: ["id", "value"],
   })
-  const missingTags = DEMO_TAGS.filter(
+  const missingTags = requiredTagValues.filter(
     (value) => !existingTags.some((tag) => tag.value === value)
   )
 
@@ -349,7 +361,7 @@ export default async function seedRuhDemo({ container }: ExecArgs) {
         product_tags: missingTags.map((value) => ({ value })),
       },
     })
-    logger.info(`Created ${missingTags.length} concern tag(s).`)
+    logger.info(`Created ${missingTags.length} concern/skin-type tag(s).`)
   }
 
   const { data: allTags } = await query.graph({
@@ -363,7 +375,7 @@ export default async function seedRuhDemo({ container }: ExecArgs) {
   // 5. Move original starter apparel products to `draft` (non-destructive)
   const { data: existingProducts } = await query.graph({
     entity: "product",
-    fields: ["id", "handle", "status"],
+    fields: ["id", "handle", "status", "tags.id", "tags.value"],
   })
 
   const starterProductsToDraft = existingProducts.filter(
@@ -396,50 +408,94 @@ export default async function seedRuhDemo({ container }: ExecArgs) {
   if (toCreate.length) {
     await createProductsWorkflow(container).run({
       input: {
-        products: toCreate.map((sku) => ({
-          title: sku.title,
-          handle: sku.handle,
-          subtitle: sku.subtitle,
-          description: sku.description,
-          status: ProductStatus.PUBLISHED,
-          thumbnail: sku.thumbnail,
-          images: [{ url: sku.thumbnail }],
-          origin_country: "IN",
-          shipping_profile_id: shippingProfile.id,
-          collection_id: collectionId,
-          category_ids: [categoryIdByHandle.get(sku.categoryHandle)!].filter(Boolean),
-          tag_ids: [tagIdByValue.get(sku.tagValue)!].filter(Boolean),
-          sales_channels: [{ id: salesChannel.id }],
-          metadata: sku.metadata,
-          options: [
-            {
-              title: "Pack Size",
-              values: [sku.netQuantity],
-            },
-          ],
-          variants: [
-            {
-              title: sku.netQuantity,
-              sku: sku.sku,
-              manage_inventory: true,
-              allow_backorder: false,
-              options: {
-                "Pack Size": sku.netQuantity,
+        products: toCreate.map((sku) => {
+          const skuTagIds = [
+            sku.tagValue,
+            ...toSkinTypeTags(sku.metadata.skin_type),
+          ]
+            .map((value) => tagIdByValue.get(value))
+            .filter((id): id is string => Boolean(id))
+
+          return {
+            title: sku.title,
+            handle: sku.handle,
+            subtitle: sku.subtitle,
+            description: sku.description,
+            status: ProductStatus.PUBLISHED,
+            thumbnail: sku.thumbnail,
+            images: [{ url: sku.thumbnail }],
+            origin_country: "IN",
+            shipping_profile_id: shippingProfile.id,
+            collection_id: collectionId,
+            category_ids: [categoryIdByHandle.get(sku.categoryHandle)!].filter(Boolean),
+            tag_ids: Array.from(new Set(skuTagIds)),
+            sales_channels: [{ id: salesChannel.id }],
+            metadata: sku.metadata,
+            options: [
+              {
+                title: "Pack Size",
+                values: [sku.netQuantity],
               },
-              prices: [
-                {
-                  currency_code: "inr",
-                  amount: sku.priceInr,
+            ],
+            variants: [
+              {
+                title: sku.netQuantity,
+                sku: sku.sku,
+                manage_inventory: true,
+                allow_backorder: false,
+                options: {
+                  "Pack Size": sku.netQuantity,
                 },
-              ],
-            },
-          ],
-        })),
+                prices: [
+                  {
+                    currency_code: "inr",
+                    amount: sku.priceInr,
+                  },
+                ],
+              },
+            ],
+          }
+        }),
       },
     })
     logger.info(`Created ${toCreate.length} Ruh demo skincare product(s).`)
   } else {
     logger.info("All 6 Ruh demo skincare products already exist.")
+  }
+
+  // 6b. Ensure existing Ruh products carry their derived `skin type:*` + `concern:*` tags
+  const tagUpdates: { id: string; tag_ids: string[] }[] = []
+  for (const sku of DEMO_SKUS) {
+    const existing = existingProducts.find((p) => p.handle === sku.handle)
+    if (!existing) {
+      continue
+    }
+    const currentTagIds = new Set(
+      (existing.tags ?? [])
+        .map((t) => t?.id)
+        .filter((id): id is string => Boolean(id))
+    )
+    const desiredValues = [
+      sku.tagValue,
+      ...toSkinTypeTags(sku.metadata.skin_type),
+    ]
+    const desiredIds = desiredValues
+      .map((value) => tagIdByValue.get(value))
+      .filter((id): id is string => Boolean(id))
+    const missingForProduct = desiredIds.filter((id) => !currentTagIds.has(id))
+    if (missingForProduct.length) {
+      tagUpdates.push({
+        id: existing.id,
+        tag_ids: Array.from(new Set([...currentTagIds, ...desiredIds])),
+      })
+    }
+  }
+
+  if (tagUpdates.length) {
+    await updateProductsWorkflow(container).run({
+      input: { products: tagUpdates },
+    })
+    logger.info(`Updated tags on ${tagUpdates.length} existing Ruh product(s).`)
   }
 
   // 7. Ensure stock levels exist at India Warehouse for all inventory items

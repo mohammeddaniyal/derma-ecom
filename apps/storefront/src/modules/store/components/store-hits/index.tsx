@@ -11,6 +11,7 @@ import useSearchSettled from "@lib/hooks/use-search-settled"
 import { getPrimaryConcernLabel } from "@lib/util/label-facets"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import { buttonClassName } from "@modules/common/components/ui"
+import QuickAddButton from "@modules/products/components/quick-add-button"
 import Thumbnail from "@modules/products/components/thumbnail"
 import SkeletonProductGrid from "@modules/skeletons/templates/skeleton-product-grid"
 import SearchPagination from "./pagination"
@@ -19,8 +20,12 @@ import HitPrice, { HitPricing } from "./price"
 type ProductHit = Hit<
   {
     title: string | null
+    subtitle?: string | null
     handle: string | null
     thumbnail: string | null
+    net_quantity?: string | null
+    default_variant_id?: string | null
+    variant_count?: number | null
     labels?: string[] | null
   } & HitPricing
 >
@@ -123,16 +128,18 @@ const StoreHits = ({ hitsPerPage, currencyCode }: StoreHitsProps) => {
               return null
             }
             const concernLabel = getPrimaryConcernLabel(hit.labels)
+            const canQuickAdd =
+              hit.variant_count === 1 && Boolean(hit.default_variant_id)
 
             return (
               <li key={hit.objectID} className="h-full">
-                <LocalizedClientLink
-                  href={`/products/${hit.handle}`}
-                  className="group block h-full rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+                <div
+                  data-testid="product-wrapper"
+                  className="flex h-full flex-col gap-3"
                 >
-                  <div
-                    data-testid="product-wrapper"
-                    className="flex h-full flex-col"
+                  <LocalizedClientLink
+                    href={`/products/${hit.handle}`}
+                    className="group flex flex-1 flex-col rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
                   >
                     <Thumbnail
                       thumbnail={hit.thumbnail}
@@ -141,10 +148,19 @@ const StoreHits = ({ hitsPerPage, currencyCode }: StoreHitsProps) => {
                       priority={index < 4}
                     />
                     <div className="mt-3 flex flex-1 flex-col gap-1.5">
-                      {concernLabel && (
-                        <span className="inline-flex w-fit items-center rounded-full bg-accent-tint px-2 py-0.5 text-[11px] font-medium leading-4 text-accent-ink">
-                          {concernLabel}
-                        </span>
+                      {(concernLabel || hit.net_quantity) && (
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          {concernLabel && (
+                            <span className="inline-flex w-fit items-center rounded-full bg-accent-tint px-2 py-0.5 text-[11px] font-medium leading-4 text-accent-ink">
+                              {concernLabel}
+                            </span>
+                          )}
+                          {hit.net_quantity && (
+                            <span className="text-[11px] font-medium leading-4 text-ink-muted tabular-nums">
+                              {hit.net_quantity}
+                            </span>
+                          )}
+                        </div>
                       )}
                       <p
                         className="text-sm font-medium leading-5 text-ink line-clamp-2 transition-colors group-hover:text-accent"
@@ -152,12 +168,31 @@ const StoreHits = ({ hitsPerPage, currencyCode }: StoreHitsProps) => {
                       >
                         {hit.title}
                       </p>
-                      <div className="mt-auto pt-0.5">
+                      {hit.subtitle && (
+                        <p className="text-xs leading-4 text-ink-secondary line-clamp-1">
+                          {hit.subtitle}
+                        </p>
+                      )}
+                      <div className="mt-auto pt-1">
                         <HitPrice hit={hit} currencyCode={currencyCode} />
                       </div>
                     </div>
-                  </div>
-                </LocalizedClientLink>
+                  </LocalizedClientLink>
+
+                  {canQuickAdd && hit.default_variant_id ? (
+                    <QuickAddButton
+                      variantId={hit.default_variant_id}
+                      productTitle={hit.title ?? "product"}
+                    />
+                  ) : (
+                    <LocalizedClientLink
+                      href={`/products/${hit.handle}`}
+                      className="inline-flex min-h-[40px] w-full items-center justify-center rounded-md border border-line-strong/70 bg-canvas px-3 text-xs font-medium text-ink transition-colors hover:border-accent hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                    >
+                      View options
+                    </LocalizedClientLink>
+                  )}
+                </div>
               </li>
             )
           })}

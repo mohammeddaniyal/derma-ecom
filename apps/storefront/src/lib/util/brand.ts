@@ -55,13 +55,14 @@ export const BRAND_CONCERNS = [
   },
 ] as const
 
-/** Provisional 3-step routine structure linked to seeded categories (D-04 demo layer). */
+/** Provisional 4-step routine structure linked to seeded categories (D-04 demo layer). */
 export const BRAND_ROUTINE_STEPS = [
   {
     step: "01",
     title: "Cleanse",
     description: "Start with a mild, low-foam wash to clear daily buildup.",
     href: "/categories/cleansers",
+    categoryHandle: "cleansers",
     ctaLabel: "Shop Cleansers",
   },
   {
@@ -69,14 +70,53 @@ export const BRAND_ROUTINE_STEPS = [
     title: "Treat",
     description: "Layer one focused serum matched to your everyday concern.",
     href: "/categories/serums",
+    categoryHandle: "serums",
     ctaLabel: "Shop Serums",
   },
   {
     step: "03",
+    title: "Moisturize",
+    description: "Seal in everyday comfort with a non-greasy barrier cream.",
+    href: "/categories/moisturizers",
+    categoryHandle: "moisturizers",
+    ctaLabel: "Shop Moisturizers",
+  },
+  {
+    step: "04",
     title: "Protect",
     description: "Finish morning routines with lightweight daily sun protection.",
     href: "/categories/sun-protection",
+    categoryHandle: "sun-protection",
     ctaLabel: "Shop Sun Protection",
+  },
+] as const
+
+/** Provisional active-ingredient discovery links matched to seeded demo listings (D-04). */
+export const BRAND_KEY_ACTIVES = [
+  {
+    label: "Niacinamide",
+    query: "Niacinamide",
+    focus: "Everyday oil balance",
+  },
+  {
+    label: "Salicylic Acid",
+    query: "Salicylic",
+    focus: "Blemish-prone routines",
+  },
+  {
+    label: "Ceramides",
+    query: "Ceramide",
+    focus: "Barrier comfort",
+  },
+  {
+    label: "SPF 50",
+    query: "SPF 50",
+    focus: "Daily UV protection",
+  },
+  {
+    label: "Gentle Cleansers",
+    query: "Cleanser",
+    focus: "Low-foam daily wash",
   },
 ] as const
 

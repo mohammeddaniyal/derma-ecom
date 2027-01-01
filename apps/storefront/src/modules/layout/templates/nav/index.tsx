@@ -60,6 +60,20 @@ export default async function Nav() {
             >
               Shop
             </LocalizedClientLink>
+            <LocalizedClientLink
+              href="/#categories"
+              className="inline-flex min-h-[44px] items-center rounded-md px-3 text-sm font-medium text-ink-secondary hover:bg-surface hover:text-ink transition-colors"
+              data-testid="nav-categories-link"
+            >
+              Categories
+            </LocalizedClientLink>
+            <LocalizedClientLink
+              href="/#concerns"
+              className="inline-flex min-h-[44px] items-center rounded-md px-3 text-sm font-medium text-ink-secondary hover:bg-surface hover:text-ink transition-colors"
+              data-testid="nav-concerns-link"
+            >
+              Concerns
+            </LocalizedClientLink>
           </div>
         </div>
 

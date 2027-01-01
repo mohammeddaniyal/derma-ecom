@@ -17,11 +17,16 @@ import {
 } from "../middleware-regions"
 import {
   buildLabelFilterHref,
+  buildSearchQueryHref,
   getPrimaryConcernLabel,
   groupLabelFacets,
 } from "../label-facets"
 import { clampQuantity, getMaxOrderQuantity } from "../inventory"
-import { extractProductDetails } from "../product-details"
+import {
+  extractProductDetails,
+  formatUnitPrice,
+  getProductNetQuantity,
+} from "../product-details"
 import { formatSafeDate, formatSafeDateTime } from "../date"
 import {
   PREPAID_PROVIDER_LABEL,
@@ -542,4 +547,66 @@ test("resolvePaymentProviderLabel decouples PSP placeholders from UI components"
     "Cash on Delivery (Unavailable)"
   )
   assert.equal(resolvePaymentProviderLabel(undefined), PREPAID_PROVIDER_LABEL)
+})
+
+test("formatUnitPrice parses ml and g quantities and returns null on invalid inputs", () => {
+  assert.equal(formatUnitPrice(299, "100 ml"), "₹2.99 / ml")
+  assert.equal(formatUnitPrice(249, "10 g"), "₹24.90 / g")
+  assert.equal(formatUnitPrice(499, "30ml"), "₹16.63 / ml")
+  assert.equal(formatUnitPrice(null, "100 ml"), null)
+  assert.equal(formatUnitPrice(299, null), null)
+  assert.equal(formatUnitPrice(299, "Pack of 2"), null)
+  assert.equal(formatUnitPrice(299, "0 ml"), null)
+})
+
+test("getProductNetQuantity reads metadata or single non-default variant title", () => {
+  assert.equal(
+    getProductNetQuantity({ metadata: { net_quantity: "50 ml" }, variants: [] }),
+    "50 ml"
+  )
+  assert.equal(
+    getProductNetQuantity({
+      metadata: {},
+      variants: [{ title: "30 ml" } as never],
+    }),
+    "30 ml"
+  )
+  assert.equal(
+    getProductNetQuantity({
+      metadata: {},
+      variants: [{ title: "Default Variant" } as never],
+    }),
+    null
+  )
+})
+
+test("buildSearchQueryHref encodes InstantSearch pre-filled query parameter", () => {
+  assert.equal(
+    buildSearchQueryHref("Salicylic Acid"),
+    "/store?product%5Bquery%5D=Salicylic%20Acid"
+  )
+})
+
+test("groupLabelFacets title-cases hyphenated slug values cleanly", () => {
+  const grouped = groupLabelFacets([
+    {
+      label: "skin type:all-skin-types",
+      value: "skin type:all-skin-types",
+      count: 2,
+      isRefined: false,
+    },
+    {
+      label: "concern:barrier-care",
+      value: "concern:barrier-care",
+      count: 1,
+      isRefined: false,
+    },
+  ])
+  assert.deepEqual(
+    grouped.map((g) => [g.title, g.items[0].label]),
+    [
+      ["skin type", "All Skin Types"],
+      ["concern", "Barrier Care"],
+    ]
+  )
 })

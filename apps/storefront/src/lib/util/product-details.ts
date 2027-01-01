@@ -1,4 +1,5 @@
 import { HttpTypes } from "@medusajs/types"
+import { convertToLocale } from "./money"
 
 export type SpecRow = {
   label: string
@@ -75,6 +76,77 @@ const extractPrefixedTags = (
 const uniqueList = (values: string[]): string[] =>
   Array.from(new Set(values))
 
+const formatSlugLabel = (value: string): string =>
+  value
+    .replace(/[-_]+/g, " ")
+    .trim()
+    .replace(/\b\w/g, (char) => char.toUpperCase())
+
+/**
+ * Resolves the display pack size (`100 ml`, `30 ml`, `10 g`) from verified
+ * product metadata or a single non-default variant title.
+ */
+export const getProductNetQuantity = (
+  product: Pick<HttpTypes.StoreProduct, "metadata" | "variants">
+): string | null => {
+  const metadata = (product.metadata ?? {}) as Record<string, unknown>
+  const fromMeta = asNonEmptyString(metadata.net_quantity)
+  if (fromMeta) {
+    return fromMeta
+  }
+
+  if (product.variants?.length === 1) {
+    const title = asNonEmptyString(product.variants[0]?.title)
+    if (title && title.toLowerCase() !== "default variant") {
+      return title
+    }
+  }
+
+  return null
+}
+
+/**
+ * Formats an INR unit price (e.g. `₹2.99 / ml`, `₹24.90 / g`) strictly when
+ * `netQuantity` parses cleanly into a positive `ml` or `g` amount.
+ */
+export const formatUnitPrice = (
+  amountInr: number | null | undefined,
+  netQuantity: string | null | undefined
+): string | null => {
+  if (
+    typeof amountInr !== "number" ||
+    !Number.isFinite(amountInr) ||
+    amountInr < 0
+  ) {
+    return null
+  }
+
+  const raw = asNonEmptyString(netQuantity)
+  if (!raw) {
+    return null
+  }
+
+  const match = raw.match(/^(\d+(?:\.\d+)?)\s*(ml|g|gm|gms|gram|grams)$/i)
+  if (!match) {
+    return null
+  }
+
+  const size = Number.parseFloat(match[1])
+  if (!Number.isFinite(size) || size <= 0) {
+    return null
+  }
+
+  const unit = match[2].toLowerCase().startsWith("ml") ? "ml" : "g"
+  const perUnit = amountInr / size
+
+  return `${convertToLocale({
+    amount: perUnit,
+    currency_code: "inr",
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })} / ${unit}`
+}
+
 /**
  * Extracts verified product metadata and standard specifications for the PDP.
  * Empty or missing fields are omitted so no fabricated placeholders render.
@@ -86,7 +158,9 @@ export const extractProductDetails = (
 
   const skinTypes = uniqueList([
     ...asStringList(metadata.skin_type ?? metadata.skin_types),
-    ...extractPrefixedTags(product.tags, ["skin type", "skin types"]),
+    ...extractPrefixedTags(product.tags, ["skin type", "skin types"]).map(
+      formatSlugLabel
+    ),
   ])
 
   const skinConcerns = uniqueList([
@@ -96,7 +170,7 @@ export const extractProductDetails = (
       "concerns",
       "skin concern",
       "skin concerns",
-    ]),
+    ]).map(formatSlugLabel),
   ])
 
   const ingredients =
