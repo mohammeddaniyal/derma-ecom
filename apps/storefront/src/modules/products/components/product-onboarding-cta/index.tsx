@@ -1,4 +1,4 @@
-import { Button, Container, Text } from "@modules/common/components/ui"
+import { buttonClassName, Container, Text } from "@modules/common/components/ui"
 import { cookies as nextCookies } from "next/headers"
 
 async function ProductOnboardingCta() {
@@ -22,8 +22,11 @@ async function ProductOnboardingCta() {
         <Text className="text-ui-fg-subtle text-small-regular">
           You can now continue setting up your store in the admin.
         </Text>
-        <a href={`${backendUrl}/app/orders?onboarding_step=create_order_nextjs`}>
-          <Button className="w-full">Continue setup in admin</Button>
+        <a
+          href={`${backendUrl}/app/orders?onboarding_step=create_order_nextjs`}
+          className={buttonClassName({ variant: "primary", className: "w-full" })}
+        >
+          Continue setup in admin
         </a>
       </div>
     </Container>
