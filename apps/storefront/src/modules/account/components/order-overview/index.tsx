@@ -1,22 +1,16 @@
 "use client"
 
-import { Button } from "@modules/common/components/ui"
-
-import OrderCard from "../order-card"
-import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import { HttpTypes } from "@medusajs/types"
+import LocalizedClientLink from "@modules/common/components/localized-client-link"
+import { buttonClassName } from "@modules/common/components/ui"
+import OrderCard from "../order-card"
 
 const OrderOverview = ({ orders }: { orders: HttpTypes.StoreOrder[] }) => {
   if (orders?.length) {
     return (
-      <div className="flex flex-col gap-y-8 w-full">
-        {orders.map((o) => (
-          <div
-            key={o.id}
-            className="border-b border-gray-200 pb-6 last:pb-0 last:border-none"
-          >
-            <OrderCard order={o} />
-          </div>
+      <div className="flex w-full flex-col gap-5">
+        {orders.map((order) => (
+          <OrderCard key={order.id} order={order} />
         ))}
       </div>
     )
@@ -24,20 +18,26 @@ const OrderOverview = ({ orders }: { orders: HttpTypes.StoreOrder[] }) => {
 
   return (
     <div
-      className="w-full flex flex-col items-center gap-y-4"
+      className="flex w-full flex-col items-start gap-3 rounded-xl border border-line bg-surface p-6 sm:p-8"
       data-testid="no-orders-container"
     >
-      <h2 className="text-large-semi">Nothing to see here</h2>
-      <p className="text-base-regular">
-        You don&apos;t have any orders yet, let us change that {":)"}
+      <h2 className="font-display text-lg font-semibold text-ink">
+        No orders yet
+      </h2>
+      <p className="text-sm leading-6 text-ink-secondary">
+        When you place an order, it will appear here with its status and summary.
       </p>
-      <div className="mt-4">
-        <LocalizedClientLink href="/" passHref>
-          <Button data-testid="continue-shopping-button">
-            Continue shopping
-          </Button>
-        </LocalizedClientLink>
-      </div>
+      <LocalizedClientLink
+        href="/store"
+        data-testid="continue-shopping-button"
+        className={buttonClassName({
+          variant: "accent",
+          size: "medium",
+          className: "mt-1",
+        })}
+      >
+        Browse products
+      </LocalizedClientLink>
     </div>
   )
 }

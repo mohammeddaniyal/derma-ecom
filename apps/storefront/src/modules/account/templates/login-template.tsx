@@ -2,8 +2,8 @@
 
 import { useState } from "react"
 
-import Register from "@modules/account/components/register"
 import Login from "@modules/account/components/login"
+import Register from "@modules/account/components/register"
 
 export enum LOGIN_VIEW {
   SIGN_IN = "sign-in",
@@ -11,11 +11,13 @@ export enum LOGIN_VIEW {
 }
 
 const LoginTemplate = () => {
-  const [currentView, setCurrentView] = useState("sign-in")
+  const [currentView, setCurrentView] = useState<LOGIN_VIEW>(
+    LOGIN_VIEW.SIGN_IN
+  )
 
   return (
-    <div className="w-full flex justify-start px-8 py-8">
-      {currentView === "sign-in" ? (
+    <div className="mx-auto w-full max-w-md rounded-xl border border-line bg-surface p-6 sm:p-8">
+      {currentView === LOGIN_VIEW.SIGN_IN ? (
         <Login setCurrentView={setCurrentView} />
       ) : (
         <Register setCurrentView={setCurrentView} />

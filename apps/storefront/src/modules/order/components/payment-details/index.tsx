@@ -1,7 +1,5 @@
-import { Container, Heading, Text } from "@modules/common/components/ui"
-
 import { getPaymentInfo, isStripeLike } from "@lib/constants"
-import Divider from "@modules/common/components/divider"
+import { formatSafeDateTime } from "@lib/util/date"
 import { convertToLocale } from "@lib/util/money"
 import { HttpTypes } from "@medusajs/types"
 
@@ -11,52 +9,48 @@ type PaymentDetailsProps = {
 
 const PaymentDetails = ({ order }: PaymentDetailsProps) => {
   const payment = order.payment_collections?.[0]?.payments?.[0]
+  const paidAt = formatSafeDateTime(payment?.created_at)
 
   return (
-    <div>
-      <Heading level="h2" className="flex flex-row text-3xl-regular my-6">
+    <section aria-labelledby="order-payment-heading" className="border-t border-line pt-6">
+      <h2
+        id="order-payment-heading"
+        className="mb-4 font-display text-xl font-semibold tracking-[-0.01em] text-ink"
+      >
         Payment
-      </Heading>
-      <div>
-        {payment && (
-          <div className="flex items-start gap-x-1 w-full">
-            <div className="flex flex-col w-1/3">
-              <Text className="txt-medium-plus text-ui-fg-base mb-1">
-                Payment method
-              </Text>
-              <Text
-                className="txt-medium text-ui-fg-subtle"
-                data-testid="payment-method"
-              >
-                {getPaymentInfo(payment.provider_id)?.title || payment.provider_id}
-              </Text>
-            </div>
-            <div className="flex flex-col w-2/3">
-              <Text className="txt-medium-plus text-ui-fg-base mb-1">
-                Payment details
-              </Text>
-              <div className="flex gap-2 txt-medium text-ui-fg-subtle items-center">
-                <Container className="flex items-center h-7 w-fit p-2 bg-ui-button-neutral-hover">
-                  {getPaymentInfo(payment.provider_id)?.icon}
-                </Container>
-                <Text data-testid="payment-amount">
-                  {isStripeLike(payment.provider_id) && payment.data?.card_last4
-                    ? `**** **** **** ${payment.data.card_last4}`
-                    : `${convertToLocale({
-                        amount: payment.amount,
-                        currency_code: order.currency_code,
-                      })} paid at ${new Date(
-                        payment.created_at ?? ""
-                      ).toLocaleString()}`}
-                </Text>
-              </div>
+      </h2>
+      {payment ? (
+        <div className="grid grid-cols-1 gap-6 text-sm sm:grid-cols-3">
+          <div className="flex flex-col gap-0.5">
+            <p className="mb-1 font-medium text-ink">Payment method</p>
+            <p className="text-ink-secondary" data-testid="payment-method">
+              {getPaymentInfo(payment.provider_id)?.title ||
+                payment.provider_id}
+            </p>
+          </div>
+          <div className="flex flex-col gap-1 sm:col-span-2">
+            <p className="font-medium text-ink">Payment details</p>
+            <div className="flex flex-wrap items-center gap-2.5 text-ink-secondary">
+              <span className="inline-flex h-7 w-fit items-center rounded border border-line bg-surface px-2 text-ink">
+                {getPaymentInfo(payment.provider_id)?.icon}
+              </span>
+              <span className="tabular-nums" data-testid="payment-amount">
+                {isStripeLike(payment.provider_id) && payment.data?.card_last4
+                  ? `**** **** **** ${String(payment.data.card_last4)}`
+                  : `${convertToLocale({
+                      amount: payment.amount,
+                      currency_code: order.currency_code,
+                    })}${paidAt ? ` recorded on ${paidAt}` : " recorded"}`}
+              </span>
             </div>
           </div>
-        )}
-      </div>
-
-      <Divider className="mt-8" />
-    </div>
+        </div>
+      ) : (
+        <p className="text-sm text-ink-secondary">
+          No payment record is available yet.
+        </p>
+      )}
+    </section>
   )
 }
 

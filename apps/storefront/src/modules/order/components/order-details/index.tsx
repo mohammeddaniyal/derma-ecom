@@ -1,5 +1,5 @@
+import { formatSafeDate } from "@lib/util/date"
 import { HttpTypes } from "@medusajs/types"
-import { Text } from "@modules/common/components/ui"
 
 type OrderDetailsProps = {
   order: HttpTypes.StoreOrder
@@ -7,55 +7,65 @@ type OrderDetailsProps = {
 }
 
 const OrderDetails = ({ order, showStatus }: OrderDetailsProps) => {
-  const formatStatus = (str: string) => {
+  const formatStatus = (str?: string | null) => {
+    if (!str) {
+      return "Pending"
+    }
     const formatted = str.split("_").join(" ")
-
     return formatted.slice(0, 1).toUpperCase() + formatted.slice(1)
   }
 
+  const orderDate = formatSafeDate(order.created_at)
+
   return (
-    <div>
-      <Text>
-        We have sent the order confirmation details to{" "}
+    <div className="flex flex-col gap-2 text-sm text-ink-secondary">
+      <p>
+        We have recorded your order details for{" "}
         <span
-          className="text-ui-fg-medium-plus font-semibold"
+          className="font-semibold text-ink break-all"
           data-testid="order-email"
         >
           {order.email}
         </span>
         .
-      </Text>
-      <Text className="mt-2">
-        Order date:{" "}
-        <span data-testid="order-date">
-          {new Date(order.created_at).toDateString()}
+      </p>
+      {orderDate && (
+        <p>
+          Order date:{" "}
+          <span className="text-ink" data-testid="order-date">
+            {orderDate}
+          </span>
+        </p>
+      )}
+      <p className="font-medium text-accent-ink">
+        Order number:{" "}
+        <span className="tabular-nums" data-testid="order-id">
+          #{order.display_id}
         </span>
-      </Text>
-      <Text className="mt-2 text-ui-fg-interactive">
-        Order number: <span data-testid="order-id">{order.display_id}</span>
-      </Text>
+      </p>
 
-      <div className="flex items-center text-compact-small gap-x-4 mt-4">
-        {showStatus && (
-          <>
-            <Text>
-              Order status:{" "}
-              <span className="text-ui-fg-subtle " data-testid="order-status">
-                {formatStatus(order.fulfillment_status)}
-              </span>
-            </Text>
-            <Text>
-              Payment status:{" "}
-              <span
-                className="text-ui-fg-subtle "
-                data-testid="order-payment-status"
-              >
-                {formatStatus(order.payment_status)}
-              </span>
-            </Text>
-          </>
-        )}
-      </div>
+      {showStatus && (
+        <div className="mt-2 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs">
+          <p>
+            Order status:{" "}
+            <span
+              className="font-medium text-ink"
+              data-testid="order-status"
+            >
+              {formatStatus(order.fulfillment_status)}
+            </span>
+          </p>
+          <p>
+            Payment status:{" "}
+            <span
+              className="font-medium text-ink"
+              data-testid="order-payment-status"
+            >
+              {formatStatus(order.payment_status)}
+            </span>
+          </p>
+        </div>
+      )}
     </div>
   )
 }

@@ -18,6 +18,7 @@ import {
 import { groupLabelFacets } from "../label-facets"
 import { clampQuantity, getMaxOrderQuantity } from "../inventory"
 import { extractProductDetails } from "../product-details"
+import { formatSafeDate, formatSafeDateTime } from "../date"
 
 test("getCheckoutStep infers address, delivery, or payment from cart state", () => {
   assert.equal(getCheckoutStep(null), "address")
@@ -414,4 +415,26 @@ test("resolveCheckoutRedirectCountry never emits null or invalid country codes",
   assert.equal(resolveCheckoutRedirectCountry(null, null), "in")
   assert.equal(resolveCheckoutRedirectCountry("null", "in"), "in")
   assert.equal(resolveCheckoutRedirectCountry("invalid", "de"), "de")
+})
+
+test("formatSafeDate and formatSafeDateTime handle null, empty, and invalid timestamps safely", () => {
+  assert.equal(formatSafeDate(null), null)
+  assert.equal(formatSafeDate(undefined), null)
+  assert.equal(formatSafeDate(""), null)
+  assert.equal(formatSafeDate("not-a-date"), null)
+
+  assert.equal(formatSafeDateTime(null), null)
+  assert.equal(formatSafeDateTime(undefined), null)
+  assert.equal(formatSafeDateTime(""), null)
+  assert.equal(formatSafeDateTime("invalid-timestamp"), null)
+
+  const validDate = formatSafeDate("2026-12-31T14:30:00Z")
+  assert.ok(validDate && validDate.includes("2026") && !validDate.includes("Invalid"))
+
+  const validDateTime = formatSafeDateTime("2026-12-31T14:30:00Z")
+  assert.ok(
+    validDateTime &&
+      validDateTime.includes("2026") &&
+      !validDateTime.includes("Invalid")
+  )
 })

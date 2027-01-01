@@ -1,10 +1,11 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
 import { useSearchParams } from "next/navigation"
-import { Button } from "@modules/common/components/ui"
+import { useEffect, useRef, useState } from "react"
+
 import { confirmEmailVerification } from "@lib/data/customer"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
+import { buttonClassName } from "@modules/common/components/ui"
 
 type VerificationState = "verifying" | "success" | "error"
 
@@ -14,8 +15,6 @@ const VerifyAccount = () => {
   const [state, setState] = useState<VerificationState>(() =>
     token ? "verifying" : "error"
   )
-  // Guard against the effect running twice in React Strict Mode, which would
-  // consume the single-use token before the customer sees the result.
   const confirmed = useRef(false)
 
   useEffect(() => {
@@ -31,36 +30,47 @@ const VerifyAccount = () => {
 
   return (
     <div
-      className="max-w-sm w-full flex flex-col items-center text-center gap-y-4"
+      className="mx-auto flex w-full max-w-md flex-col items-center gap-4 rounded-xl border border-line bg-surface p-6 text-center sm:p-8"
       data-testid="verify-account-page"
     >
-      <h1 className="text-large-semi uppercase">Email verification</h1>
+      <h1 className="font-display text-2xl font-semibold tracking-[-0.015em] text-ink">
+        Email verification
+      </h1>
 
       {state === "verifying" && (
-        <p className="text-base-regular text-ui-fg-base">
+        <p className="text-sm leading-6 text-ink-secondary" role="status">
           Verifying your email...
         </p>
       )}
 
       {state === "success" && (
         <>
-          <p className="text-base-regular text-ui-fg-base">
+          <p className="text-sm leading-6 text-ink-secondary">
             Your email is verified. You can now sign in to your account.
           </p>
-          <LocalizedClientLink href="/account">
-            <Button variant="primary">Go to sign in</Button>
+          <LocalizedClientLink
+            href="/account"
+            className={buttonClassName({ variant: "accent", size: "medium" })}
+          >
+            Go to sign in
           </LocalizedClientLink>
         </>
       )}
 
       {state === "error" && (
         <>
-          <p className="text-base-regular text-ui-fg-base">
-            This verification link is invalid or has expired. Sign in to receive
+          <p className="text-sm leading-6 text-ink-secondary">
+            This verification link is invalid or has expired. Sign in to request
             a new verification email.
           </p>
-          <LocalizedClientLink href="/account">
-            <Button variant="secondary">Go to sign in</Button>
+          <LocalizedClientLink
+            href="/account"
+            className={buttonClassName({
+              variant: "secondary",
+              size: "medium",
+            })}
+          >
+            Go to sign in
           </LocalizedClientLink>
         </>
       )}

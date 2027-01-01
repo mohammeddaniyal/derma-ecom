@@ -1,72 +1,87 @@
 import { convertToLocale } from "@lib/util/money"
 import { HttpTypes } from "@medusajs/types"
-import { Heading, Text } from "@modules/common/components/ui"
-
-import Divider from "@modules/common/components/divider"
 
 type ShippingDetailsProps = {
   order: HttpTypes.StoreOrder
 }
 
 const ShippingDetails = ({ order }: ShippingDetailsProps) => {
+  const shippingMethod = order.shipping_methods?.[0] as
+    | { name?: string; total?: number | null }
+    | undefined
+
   return (
-    <div>
-      <Heading level="h2" className="flex flex-row text-3xl-regular my-6">
+    <section
+      aria-labelledby="order-delivery-heading"
+      className="border-t border-line pt-6"
+    >
+      <h2
+        id="order-delivery-heading"
+        className="mb-4 font-display text-xl font-semibold tracking-[-0.01em] text-ink"
+      >
         Delivery
-      </Heading>
-      <div className="flex items-start gap-x-8">
+      </h2>
+      <div className="grid grid-cols-1 gap-6 text-sm sm:grid-cols-3">
         <div
-          className="flex flex-col w-1/3"
+          className="flex flex-col gap-0.5"
           data-testid="shipping-address-summary"
         >
-          <Text className="txt-medium-plus text-ui-fg-base mb-1">
-            Shipping Address
-          </Text>
-          <Text className="txt-medium text-ui-fg-subtle">
+          <p className="mb-1 font-medium text-ink">Shipping address</p>
+          <p className="text-ink-secondary">
             {order.shipping_address?.first_name}{" "}
             {order.shipping_address?.last_name}
-          </Text>
-          <Text className="txt-medium text-ui-fg-subtle">
-            {order.shipping_address?.address_1}{" "}
-            {order.shipping_address?.address_2}
-          </Text>
-          <Text className="txt-medium text-ui-fg-subtle">
+          </p>
+          <p className="text-ink-secondary">
+            {order.shipping_address?.address_1}
+            {order.shipping_address?.address_2
+              ? `, ${order.shipping_address.address_2}`
+              : ""}
+          </p>
+          <p className="text-ink-secondary">
             {order.shipping_address?.postal_code},{" "}
             {order.shipping_address?.city}
-          </Text>
-          <Text className="txt-medium text-ui-fg-subtle">
+            {order.shipping_address?.province
+              ? `, ${order.shipping_address.province}`
+              : ""}
+          </p>
+          <p className="text-ink-secondary">
             {order.shipping_address?.country_code?.toUpperCase()}
-          </Text>
+          </p>
         </div>
 
         <div
-          className="flex flex-col w-1/3 "
+          className="flex flex-col gap-0.5"
           data-testid="shipping-contact-summary"
         >
-          <Text className="txt-medium-plus text-ui-fg-base mb-1">Contact</Text>
-          <Text className="txt-medium text-ui-fg-subtle">
-            {order.shipping_address?.phone}
-          </Text>
-          <Text className="txt-medium text-ui-fg-subtle">{order.email}</Text>
+          <p className="mb-1 font-medium text-ink">Contact</p>
+          {order.shipping_address?.phone && (
+            <p className="text-ink-secondary">
+              {order.shipping_address.phone}
+            </p>
+          )}
+          <p className="text-ink-secondary break-all">{order.email}</p>
         </div>
 
         <div
-          className="flex flex-col w-1/3"
+          className="flex flex-col gap-0.5"
           data-testid="shipping-method-summary"
         >
-          <Text className="txt-medium-plus text-ui-fg-base mb-1">Method</Text>
-          <Text className="txt-medium text-ui-fg-subtle">
-            {(order.shipping_methods?.[0] as { name?: string })?.name} (
-            {convertToLocale({
-              amount: order.shipping_methods?.[0]?.total ?? 0,
-              currency_code: order.currency_code,
-            })}
-            )
-          </Text>
+          <p className="mb-1 font-medium text-ink">Method</p>
+          {shippingMethod ? (
+            <p className="text-ink-secondary tabular-nums">
+              {shippingMethod.name || "Standard shipping"} (
+              {convertToLocale({
+                amount: shippingMethod.total ?? 0,
+                currency_code: order.currency_code,
+              })}
+              )
+            </p>
+          ) : (
+            <p className="text-ink-secondary">—</p>
+          )}
         </div>
       </div>
-      <Divider className="mt-8" />
-    </div>
+    </section>
   )
 }
 
