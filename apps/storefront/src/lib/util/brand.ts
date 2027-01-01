@@ -25,3 +25,94 @@ export const BRAND_MARQUEE_ITEMS = [
   "MINIMAL FORMULAS",
   "BUILT FOR DAILY USE",
 ] as const
+
+/** Provisional concern discovery links matched to seeded `concern:*` tags (D-04 demo layer). */
+export const BRAND_CONCERNS = [
+  {
+    label: "Barrier Care",
+    tagValue: "concern:barrier-care",
+    description: "Gentle everyday cleansing and comfort-focused essentials.",
+  },
+  {
+    label: "Oil Control",
+    tagValue: "concern:oil-control",
+    description: "Lightweight balancing steps suited for daily layering.",
+  },
+  {
+    label: "Blemishes",
+    tagValue: "concern:blemishes",
+    description: "Targeted care designed for focused evening routines.",
+  },
+  {
+    label: "Dryness",
+    tagValue: "concern:dryness",
+    description: "Simple hydrating layers for skin and lip comfort.",
+  },
+  {
+    label: "Sun Protection",
+    tagValue: "concern:sun-protection",
+    description: "Fluid daily UV protection built to finish morning care.",
+  },
+] as const
+
+/** Provisional 3-step routine structure linked to seeded categories (D-04 demo layer). */
+export const BRAND_ROUTINE_STEPS = [
+  {
+    step: "01",
+    title: "Cleanse",
+    description: "Start with a mild, low-foam wash to clear daily buildup.",
+    href: "/categories/cleansers",
+    ctaLabel: "Shop Cleansers",
+  },
+  {
+    step: "02",
+    title: "Treat",
+    description: "Layer one focused serum matched to your everyday concern.",
+    href: "/categories/serums",
+    ctaLabel: "Shop Serums",
+  },
+  {
+    step: "03",
+    title: "Protect",
+    description: "Finish morning routines with lightweight daily sun protection.",
+    href: "/categories/sun-protection",
+    ctaLabel: "Shop Sun Protection",
+  },
+] as const
+
+export type BrandFaqItem = {
+  id: string
+  question: string
+  answer: string
+}
+
+/** Provisional homepage FAQs — keep copy neutral with no unapproved legal/SLA promises. */
+export const BRAND_FAQS: readonly BrandFaqItem[] = [
+  {
+    id: "routine-guide",
+    question: "How do I navigate products by routine or concern?",
+    answer:
+      "Browse by category for each step of a routine, or filter the catalogue by concern tags such as Barrier Care, Oil Control, Blemishes, Dryness, or Sun Protection.",
+  },
+  {
+    id: "india-inr",
+    question: "Which region and currency does this store support?",
+    answer:
+      "The store is configured for domestic India orders with pricing shown in INR. Final shipping coverage and payment gateway options will be confirmed before launch.",
+  },
+  {
+    id: "formulations",
+    question: "Are the formulations fragrance-free?",
+    answer:
+      "Demo catalogue entries reflect a fragrance-free, pared-back formulation direction. Final verified ingredient lists (INCI) and usage guidance will be published with the approved launch catalogue.",
+  },
+  {
+    id: "policies",
+    question: "Where can I find shipping, return, terms, and privacy details?",
+    answer:
+      "Draft policy templates are available under Shipping, Returns, Terms of service, and Privacy policy in the footer. Final legal terms and support procedures will be updated prior to launch.",
+  },
+] as const
+
+export const BRAND_NEWSLETTER_NOTICE =
+  "Newsletter signup will be available at launch."

@@ -8,6 +8,7 @@ import {
 } from "react-instantsearch"
 
 import useSearchSettled from "@lib/hooks/use-search-settled"
+import { getPrimaryConcernLabel } from "@lib/util/label-facets"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import { buttonClassName } from "@modules/common/components/ui"
 import Thumbnail from "@modules/products/components/thumbnail"
@@ -20,6 +21,7 @@ type ProductHit = Hit<
     title: string | null
     handle: string | null
     thumbnail: string | null
+    labels?: string[] | null
   } & HitPricing
 >
 
@@ -116,34 +118,49 @@ const StoreHits = ({ hitsPerPage, currencyCode }: StoreHitsProps) => {
           className="grid w-full grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-5 md:grid-cols-3 xl:grid-cols-4"
           data-testid="products-list"
         >
-          {items.map((hit, index) =>
-            hit.handle ? (
-              <li key={hit.objectID}>
+          {items.map((hit, index) => {
+            if (!hit.handle) {
+              return null
+            }
+            const concernLabel = getPrimaryConcernLabel(hit.labels)
+
+            return (
+              <li key={hit.objectID} className="h-full">
                 <LocalizedClientLink
                   href={`/products/${hit.handle}`}
-                  className="group block rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+                  className="group block h-full rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
                 >
-                  <div data-testid="product-wrapper" className="flex flex-col">
+                  <div
+                    data-testid="product-wrapper"
+                    className="flex h-full flex-col"
+                  >
                     <Thumbnail
                       thumbnail={hit.thumbnail}
                       alt={hit.title ?? ""}
                       size="full"
                       priority={index < 4}
                     />
-                    <div className="mt-3 flex flex-col gap-1">
+                    <div className="mt-3 flex flex-1 flex-col gap-1.5">
+                      {concernLabel && (
+                        <span className="inline-flex w-fit items-center rounded-full bg-accent-tint px-2 py-0.5 text-[11px] font-medium leading-4 text-accent-ink">
+                          {concernLabel}
+                        </span>
+                      )}
                       <p
                         className="text-sm font-medium leading-5 text-ink line-clamp-2 transition-colors group-hover:text-accent"
                         data-testid="product-title"
                       >
                         {hit.title}
                       </p>
-                      <HitPrice hit={hit} currencyCode={currencyCode} />
+                      <div className="mt-auto pt-0.5">
+                        <HitPrice hit={hit} currencyCode={currencyCode} />
+                      </div>
                     </div>
                   </div>
                 </LocalizedClientLink>
               </li>
-            ) : null
-          )}
+            )
+          })}
         </ul>
       )}
       <SearchPagination />

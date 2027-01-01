@@ -15,7 +15,11 @@ import {
   fetchRegionsWithRetry,
   resolveRegionCacheOnError,
 } from "../middleware-regions"
-import { groupLabelFacets } from "../label-facets"
+import {
+  buildLabelFilterHref,
+  getPrimaryConcernLabel,
+  groupLabelFacets,
+} from "../label-facets"
 import { clampQuantity, getMaxOrderQuantity } from "../inventory"
 import { extractProductDetails } from "../product-details"
 import { formatSafeDate, formatSafeDateTime } from "../date"
@@ -449,5 +453,28 @@ test("formatSafeDate and formatSafeDateTime handle null, empty, and invalid time
     validDateTime &&
       validDateTime.includes("2026") &&
       !validDateTime.includes("Invalid")
+  )
+})
+
+test("getPrimaryConcernLabel formats concern tags and omits missing or non-concern tags", () => {
+  assert.equal(getPrimaryConcernLabel(undefined), null)
+  assert.equal(getPrimaryConcernLabel([]), null)
+  assert.equal(getPrimaryConcernLabel(["skin type:dry", "daily"]), null)
+  assert.equal(getPrimaryConcernLabel(["concern:barrier-care"]), "Barrier Care")
+  assert.equal(
+    getPrimaryConcernLabel([{ value: "Concern:oil-control" }]),
+    "Oil Control"
+  )
+  assert.equal(
+    getPrimaryConcernLabel(["skin type:oily", { value: "concern:sun-protection" }]),
+    "Sun Protection"
+  )
+})
+
+test("buildLabelFilterHref generates InstantSearch routing URL for store label filters", () => {
+  const href = buildLabelFilterHref("concern:barrier-care")
+  assert.equal(
+    href,
+    "/store?product%5BrefinementList%5D%5Blabels%5D%5B0%5D=concern%3Abarrier-care"
   )
 })

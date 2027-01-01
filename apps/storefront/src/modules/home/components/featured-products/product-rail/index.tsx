@@ -17,7 +17,7 @@ export default async function ProductRail({
     regionId: region.id,
     queryParams: {
       collection_id: collection.id,
-      fields: "*variants.calculated_price",
+      fields: "*variants.calculated_price,*tags",
     },
   })
 
@@ -45,7 +45,7 @@ export default async function ProductRail({
       </div>
       <ul className="grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-5 md:grid-cols-3 xl:grid-cols-4">
         {pricedProducts.map((product) => (
-          <li key={product.id}>
+          <li key={product.id} className="h-full">
             <ProductPreview product={product} region={region} />
           </li>
         ))}

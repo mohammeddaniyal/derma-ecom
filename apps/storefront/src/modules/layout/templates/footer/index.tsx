@@ -9,6 +9,7 @@ import {
 } from "@lib/util/brand"
 import BrandLogo from "@modules/common/components/brand-logo"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
+import NewsletterForm from "@modules/layout/components/newsletter-form"
 
 export default async function Footer() {
   const [{ collections }, productCategories] = await Promise.all([
@@ -166,7 +167,11 @@ export default async function Footer() {
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col gap-3 border-t border-white/15 pt-6 text-xs text-on-dark-muted sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-10 border-t border-white/15 pt-8 lg:max-w-md">
+          <NewsletterForm />
+        </div>
+
+        <div className="mt-8 flex flex-col gap-3 border-t border-white/15 pt-6 text-xs text-on-dark-muted sm:flex-row sm:items-center sm:justify-between">
           <p>
             © {new Date().getFullYear()} {BRAND_NAME}. All rights reserved.
           </p>

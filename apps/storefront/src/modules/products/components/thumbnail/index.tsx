@@ -83,7 +83,7 @@ const ImageOrPlaceholder = ({
       src={image}
       alt={alt ?? ""}
       className={clx(
-        "absolute inset-0 object-center",
+        "absolute inset-0 object-center transition-transform duration-300 ease-out motion-reduce:transition-none group-hover:scale-[1.03] motion-reduce:group-hover:scale-100",
         fit === "contain"
           ? "object-contain p-2 sm:p-3 mix-blend-multiply"
           : "object-cover"

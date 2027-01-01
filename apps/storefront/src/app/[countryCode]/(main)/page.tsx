@@ -17,9 +17,12 @@ import { getSiteOrigin, listCountryCodes, STORE_NAME } from "@lib/util/site"
 import { buildRegionsReturnPolicies } from "@lib/util/store-policies"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import CategoryGrid from "@modules/home/components/category-grid"
+import ConcernGrid from "@modules/home/components/concern-grid"
+import FaqSection from "@modules/home/components/faq-section"
 import FeaturedProducts from "@modules/home/components/featured-products"
 import Hero from "@modules/home/components/hero"
 import Marquee from "@modules/home/components/marquee"
+import RoutineStrip from "@modules/home/components/routine-strip"
 
 export const dynamic = "force-static"
 export const revalidate = 60
@@ -100,7 +103,7 @@ export default async function Home(props: {
         regionId: region.id,
         queryParams: {
           limit: 8,
-          fields: "*variants.calculated_price",
+          fields: "*variants.calculated_price,*tags",
         },
       })
         .then(({ response }) => response.products ?? [])
@@ -157,6 +160,10 @@ export default async function Home(props: {
         fallbackProducts={fallbackProducts}
       />
 
+      <ConcernGrid />
+
+      <RoutineStrip />
+
       <section
         aria-labelledby="about-heading"
         className="w-full border-y border-line bg-surface"
@@ -187,6 +194,8 @@ export default async function Home(props: {
           </LocalizedClientLink>
         </div>
       </section>
+
+      <FaqSection />
 
       <section
         aria-labelledby="shopping-info-heading"

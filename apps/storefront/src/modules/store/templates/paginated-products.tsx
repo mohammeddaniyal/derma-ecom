@@ -107,7 +107,7 @@ export default async function PaginatedProducts({
         data-testid="products-list"
       >
         {products.map((p, index) => (
-          <li key={p.id}>
+          <li key={p.id} className="h-full">
             <ProductPreview
               product={p}
               region={region}

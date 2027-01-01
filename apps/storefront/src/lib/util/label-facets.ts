@@ -1,3 +1,5 @@
+import { PRODUCT_INDEX_NAME } from "./search-currency"
+
 export type LabelFacetItem = {
   label: string
   value: string
@@ -12,6 +14,62 @@ export type LabelFacetGroup = {
 }
 
 const PREFERRED_GROUP_ORDER = ["skin type", "concern", "skin concern", "tags"]
+
+const toTitleCase = (value: string) =>
+  value
+    .replace(/[-_]+/g, " ")
+    .trim()
+    .replace(/\b\w/g, (char) => char.toUpperCase())
+
+/**
+ * Extracts the first `concern:*` product tag or indexed label string and
+ * formats it for subtle product-card display. Returns `null` when absent.
+ */
+export function getPrimaryConcernLabel(
+  tags:
+    | ReadonlyArray<string | { value?: string | null } | null | undefined>
+    | null
+    | undefined
+): string | null {
+  if (!tags?.length) {
+    return null
+  }
+
+  for (const tag of tags) {
+    const raw = typeof tag === "string" ? tag : tag?.value
+    if (typeof raw !== "string") {
+      continue
+    }
+    const trimmed = raw.trim()
+    const separator = trimmed.indexOf(":")
+    if (separator < 1 || separator >= trimmed.length - 1) {
+      continue
+    }
+    const prefix = trimmed.slice(0, separator).trim().toLowerCase()
+    if (
+      prefix === "concern" ||
+      prefix === "concerns" ||
+      prefix === "skin concern" ||
+      prefix === "skin concerns"
+    ) {
+      const formatted = toTitleCase(trimmed.slice(separator + 1))
+      return formatted || null
+    }
+  }
+
+  return null
+}
+
+/**
+ * Builds the InstantSearch default-routing URL for filtering `/store` by a
+ * single indexed product label/tag value (e.g. `concern:barrier-care`).
+ */
+export function buildLabelFilterHref(labelValue: string): string {
+  const key = encodeURIComponent(
+    `${PRODUCT_INDEX_NAME}[refinementList][labels][0]`
+  )
+  return `/store?${key}=${encodeURIComponent(labelValue)}`
+}
 
 /**
  * Groups indexed product tags (`labels[]`) by an optional `Group:Value` prefix

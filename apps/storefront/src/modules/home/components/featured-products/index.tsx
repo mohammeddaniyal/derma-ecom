@@ -43,7 +43,7 @@ export default async function FeaturedProducts({
           data-testid="home-products-grid"
         >
           {fallbackProducts.map((product) => (
-            <li key={product.id}>
+            <li key={product.id} className="h-full">
               <ProductPreview product={product} region={region} />
             </li>
           ))}
