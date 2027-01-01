@@ -7,7 +7,7 @@
  * - Creates 5 `concern:*` product tags so storefront label facets activate.
  * - Creates 6 dummy skincare SKUs priced in whole INR rupees (Medusa v2 INR major units)
  *   with metadata fields (`net_quantity`, `skin_type`, `key_ingredients`, `ingredients`,
- *   `how_to_use`) and matching local SVG assets under `/demo-products/`.
+ *   `how_to_use`) and matching studio product photos under `/demo-products/`.
  * - Moves the 4 original starter apparel products (`t-shirt`, `sweatpants`, `sweatshirt`,
  *   `shorts`) to `draft` and deactivates their 4 apparel categories (`sweatshirts`,
  *   `shirts`, `pants`, `merch`) so the dev storefront displays only Ruh skincare items.
@@ -100,7 +100,7 @@ const DEMO_SKUS: DemoSku[] = [
     tagValue: "concern:barrier-care",
     priceInr: 299,
     netQuantity: "100 ml",
-    thumbnail: "/demo-products/gentle-gel-cleanser.svg",
+    thumbnail: "/demo-products/gentle-gel-cleanser.jpg",
     subtitle: "Fragrance-free daily gel face wash",
     description:
       "Provisional demo listing: a mild, low-foam everyday gel cleanser designed to remove excess oil and daily buildup while keeping skin feeling comfortable.",
@@ -122,7 +122,7 @@ const DEMO_SKUS: DemoSku[] = [
     tagValue: "concern:oil-control",
     priceInr: 499,
     netQuantity: "30 ml",
-    thumbnail: "/demo-products/niacinamide-serum.svg",
+    thumbnail: "/demo-products/niacinamide-serum.jpg",
     subtitle: "Lightweight everyday balancing serum",
     description:
       "Provisional demo listing: a simple water-based serum intended for daily layering to support balanced, calm-looking skin without added fragrance.",
@@ -144,7 +144,7 @@ const DEMO_SKUS: DemoSku[] = [
     tagValue: "concern:blemishes",
     priceInr: 549,
     netQuantity: "30 ml",
-    thumbnail: "/demo-products/salicylic-acid-serum.svg",
+    thumbnail: "/demo-products/salicylic-acid-serum.jpg",
     subtitle: "Targeted clarifying daily serum",
     description:
       "Provisional demo listing: a focused exfoliating serum designed for blemish-prone routines with straightforward usage guidance.",
@@ -166,7 +166,7 @@ const DEMO_SKUS: DemoSku[] = [
     tagValue: "concern:dryness",
     priceInr: 449,
     netQuantity: "50 ml",
-    thumbnail: "/demo-products/ceramide-moisturizer.svg",
+    thumbnail: "/demo-products/ceramide-moisturizer.jpg",
     subtitle: "Comforting everyday barrier cream",
     description:
       "Provisional demo listing: a non-greasy daily moisturizer formulated for dry and balanced skin seeking lasting everyday comfort.",
@@ -188,7 +188,7 @@ const DEMO_SKUS: DemoSku[] = [
     tagValue: "concern:sun-protection",
     priceInr: 599,
     netQuantity: "50 ml",
-    thumbnail: "/demo-products/fluid-sunscreen-spf50.svg",
+    thumbnail: "/demo-products/fluid-sunscreen-spf50.jpg",
     subtitle: "Everyday fluid sun protection",
     description:
       "Provisional demo listing: a lightweight daily fluid sunscreen designed to layer comfortably under everyday routines without heavy residue.",
@@ -210,7 +210,7 @@ const DEMO_SKUS: DemoSku[] = [
     tagValue: "concern:dryness",
     priceInr: 249,
     netQuantity: "10 g",
-    thumbnail: "/demo-products/everyday-lip-balm.svg",
+    thumbnail: "/demo-products/everyday-lip-balm.jpg",
     subtitle: "Simple daily lip care balm",
     description:
       "Provisional demo listing: a compact, fragrance-free balm made to keep lips soft and comfortable throughout the day.",
@@ -375,7 +375,7 @@ export default async function seedRuhDemo({ container }: ExecArgs) {
   // 5. Move original starter apparel products to `draft` (non-destructive)
   const { data: existingProducts } = await query.graph({
     entity: "product",
-    fields: ["id", "handle", "status", "tags.id", "tags.value"],
+    fields: ["id", "handle", "status", "thumbnail", "tags.id", "tags.value"],
   })
 
   const starterProductsToDraft = existingProducts.filter(
@@ -463,8 +463,14 @@ export default async function seedRuhDemo({ container }: ExecArgs) {
     logger.info("All 6 Ruh demo skincare products already exist.")
   }
 
-  // 6b. Ensure existing Ruh products carry their derived `skin type:*` + `concern:*` tags
-  const tagUpdates: { id: string; tag_ids: string[] }[] = []
+  // 6b. Ensure existing Ruh products carry their derived tags and current image paths
+  const productUpdates: {
+    id: string
+    tag_ids?: string[]
+    thumbnail?: string
+    images?: { url: string }[]
+  }[] = []
+
   for (const sku of DEMO_SKUS) {
     const existing = existingProducts.find((p) => p.handle === sku.handle)
     if (!existing) {
@@ -483,19 +489,33 @@ export default async function seedRuhDemo({ container }: ExecArgs) {
       .map((value) => tagIdByValue.get(value))
       .filter((id): id is string => Boolean(id))
     const missingForProduct = desiredIds.filter((id) => !currentTagIds.has(id))
-    if (missingForProduct.length) {
-      tagUpdates.push({
-        id: existing.id,
-        tag_ids: Array.from(new Set([...currentTagIds, ...desiredIds])),
-      })
+    const needsImageUpdate = existing.thumbnail !== sku.thumbnail
+
+    if (missingForProduct.length || needsImageUpdate) {
+      const update: {
+        id: string
+        tag_ids?: string[]
+        thumbnail?: string
+        images?: { url: string }[]
+      } = { id: existing.id }
+      if (missingForProduct.length) {
+        update.tag_ids = Array.from(new Set([...currentTagIds, ...desiredIds]))
+      }
+      if (needsImageUpdate) {
+        update.thumbnail = sku.thumbnail
+        update.images = [{ url: sku.thumbnail }]
+      }
+      productUpdates.push(update)
     }
   }
 
-  if (tagUpdates.length) {
+  if (productUpdates.length) {
     await updateProductsWorkflow(container).run({
-      input: { products: tagUpdates },
+      input: { products: productUpdates },
     })
-    logger.info(`Updated tags on ${tagUpdates.length} existing Ruh product(s).`)
+    logger.info(
+      `Updated tags/images on ${productUpdates.length} existing Ruh product(s).`
+    )
   }
 
   // 7. Ensure stock levels exist at India Warehouse for all inventory items

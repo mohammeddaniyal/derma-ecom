@@ -68,7 +68,7 @@ const Hero = ({ hasCategories = false }: HeroProps) => {
         <div className="md:col-span-7 lg:col-span-7">
           <div className="relative aspect-[4/5] w-full overflow-hidden rounded-2xl border border-line/80 bg-frame sm:aspect-[16/10] md:aspect-[16/10] lg:aspect-[16/9]">
             <Image
-              src="/demo-products/hero-ruh.svg"
+              src="/demo-products/hero-ruh.jpg"
               alt={`${BRAND_NAME} everyday skincare collection`}
               fill
               priority

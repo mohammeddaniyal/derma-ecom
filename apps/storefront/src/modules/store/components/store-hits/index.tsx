@@ -1,8 +1,10 @@
 "use client"
 
+import { XMarkMini } from "@medusajs/icons"
 import type { Hit } from "instantsearch.js"
 import {
   useClearRefinements,
+  useCurrentRefinements,
   useHits,
   useInstantSearch,
 } from "react-instantsearch"
@@ -35,12 +37,40 @@ type StoreHitsProps = {
   currencyCode: string
 }
 
+const formatActiveFilterLabel = (attribute: string, rawLabel: string) => {
+  if (attribute === "labels") {
+    const sep = rawLabel.indexOf(":")
+    if (sep > 0 && sep < rawLabel.length - 1) {
+      const prefix = rawLabel.slice(0, sep).trim()
+      const val = rawLabel
+        .slice(sep + 1)
+        .replace(/[-_]+/g, " ")
+        .trim()
+        .replace(/\b\w/g, (c) => c.toUpperCase())
+      return `${prefix.charAt(0).toUpperCase()}${prefix.slice(1)}: ${val}`
+    }
+  }
+  return rawLabel
+}
+
 const StoreHits = ({ hitsPerPage, currencyCode }: StoreHitsProps) => {
   const { items } = useHits<ProductHit>()
   const { status, error, indexUiState, results, refresh } = useInstantSearch()
+  const { items: currentRefinementItems, refine: removeRefinement } =
+    useCurrentRefinements()
   const { canRefine: canClearFilters, refine: clearFilters } =
     useClearRefinements({ excludedAttributes: [] })
   const { isSearching, hasNoResultsYet } = useSearchSettled()
+
+  const activeChips = currentRefinementItems.flatMap((group) =>
+    group.refinements.map((refinement) => ({
+      refinement,
+      display: formatActiveFilterLabel(
+        refinement.attribute,
+        String(refinement.label)
+      ),
+    }))
+  )
 
   const { page, ...refinements } = indexUiState
   const currentPage = (page ?? 1) - 1
@@ -80,14 +110,43 @@ const StoreHits = ({ hitsPerPage, currencyCode }: StoreHitsProps) => {
 
   return (
     <>
-      {!showSkeleton && typeof resultCount === "number" && (
-        <p
-          aria-live="polite"
-          className="mb-4 text-xs text-ink-muted tabular-nums"
-          data-testid="store-results-count"
-        >
-          {resultCount} {resultCount === 1 ? "product" : "products"}
-        </p>
+      {!showSkeleton && (typeof resultCount === "number" || activeChips.length > 0) && (
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            {typeof resultCount === "number" && (
+              <p
+                aria-live="polite"
+                className="text-xs font-medium text-ink-muted tabular-nums"
+                data-testid="store-results-count"
+              >
+                {resultCount} {resultCount === 1 ? "product" : "products"}
+              </p>
+            )}
+            {activeChips.map(({ refinement, display }) => (
+              <button
+                key={`${refinement.attribute}:${refinement.operator ?? ""}:${refinement.value}`}
+                type="button"
+                onClick={() => removeRefinement(refinement)}
+                aria-label={`Remove filter ${display}`}
+                className="inline-flex min-h-[30px] items-center gap-1 rounded-full border border-accent/30 bg-accent-tint px-2.5 text-xs font-medium text-accent-ink transition-colors hover:border-accent"
+                data-testid="active-filter-chip"
+              >
+                <span>{display}</span>
+                <XMarkMini aria-hidden="true" className="h-3.5 w-3.5" />
+              </button>
+            ))}
+          </div>
+          {canClearFilters && (
+            <button
+              type="button"
+              onClick={clearFilters}
+              className="inline-flex min-h-[32px] items-center text-xs font-medium text-accent hover:text-accent-hover underline-offset-4 hover:underline"
+              data-testid="reset-filters-link"
+            >
+              Reset filters
+            </button>
+          )}
+        </div>
       )}
 
       {showSkeleton ? (

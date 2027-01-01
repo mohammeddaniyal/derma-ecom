@@ -34,7 +34,7 @@ export default async function Nav() {
         aria-label="Primary"
         className="content-container flex h-full items-center justify-between gap-3 text-sm text-ink-secondary"
       >
-        <div className="flex flex-1 basis-0 items-center gap-6 h-full">
+        <div className="flex items-center gap-5 lg:flex-none flex-1 basis-0 lg:basis-auto h-full">
           <div className="flex items-center h-full lg:hidden">
             <SideMenu
               regions={regions}
@@ -46,7 +46,7 @@ export default async function Nav() {
           <LocalizedClientLink
             href="/"
             aria-label={BRAND_NAME}
-            className="hidden lg:inline-flex min-h-[44px] items-center hover:opacity-80 transition-opacity"
+            className="hidden lg:inline-flex min-h-[44px] shrink-0 items-center hover:opacity-80 transition-opacity"
             data-testid="nav-store-link"
           >
             <BrandLogo tone="light" />
@@ -55,21 +55,21 @@ export default async function Nav() {
           <div className="hidden lg:flex items-center gap-1 h-full">
             <LocalizedClientLink
               href="/store"
-              className="inline-flex min-h-[44px] items-center rounded-md px-3 text-sm font-medium text-ink-secondary hover:bg-surface hover:text-ink transition-colors"
+              className="inline-flex min-h-[44px] shrink-0 items-center rounded-md px-3 text-sm font-medium whitespace-nowrap text-ink-secondary hover:bg-surface hover:text-ink transition-colors"
               data-testid="nav-shop-link"
             >
               Shop
             </LocalizedClientLink>
             <LocalizedClientLink
               href="/#categories"
-              className="inline-flex min-h-[44px] items-center rounded-md px-3 text-sm font-medium text-ink-secondary hover:bg-surface hover:text-ink transition-colors"
+              className="inline-flex min-h-[44px] shrink-0 items-center rounded-md px-3 text-sm font-medium whitespace-nowrap text-ink-secondary hover:bg-surface hover:text-ink transition-colors"
               data-testid="nav-categories-link"
             >
               Categories
             </LocalizedClientLink>
             <LocalizedClientLink
               href="/#concerns"
-              className="inline-flex min-h-[44px] items-center rounded-md px-3 text-sm font-medium text-ink-secondary hover:bg-surface hover:text-ink transition-colors"
+              className="inline-flex min-h-[44px] shrink-0 items-center rounded-md px-3 text-sm font-medium whitespace-nowrap text-ink-secondary hover:bg-surface hover:text-ink transition-colors"
               data-testid="nav-concerns-link"
             >
               Concerns
