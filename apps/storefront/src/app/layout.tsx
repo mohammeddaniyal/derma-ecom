@@ -1,3 +1,4 @@
+import { BRAND_NAME, BRAND_TAGLINE } from "@lib/util/brand"
 import { getBaseURL } from "@lib/util/env"
 import { Metadata } from "next"
 import { Inter, Plus_Jakarta_Sans } from "next/font/google"
@@ -17,8 +18,23 @@ const inter = Inter({
   display: "swap",
 })
 
+const defaultDescription =
+  BRAND_TAGLINE ||
+  "Everyday skincare essentials priced in INR for delivery across India."
+
 export const metadata: Metadata = {
   metadataBase: new URL(getBaseURL()),
+  title: {
+    default: BRAND_NAME,
+    template: `%s | ${BRAND_NAME}`,
+  },
+  description: defaultDescription,
+  openGraph: {
+    type: "website",
+    siteName: BRAND_NAME,
+    title: BRAND_NAME,
+    description: defaultDescription,
+  },
 }
 
 export default function RootLayout(props: { children: React.ReactNode }) {

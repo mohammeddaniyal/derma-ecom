@@ -1,16 +1,16 @@
 import { sdk } from "@lib/config"
 import { listRegions } from "@lib/data/regions"
-import { getSiteOrigin, listCountryCodes } from "@lib/util/site"
+import { DEFAULT_COUNTRY_CODE, getSiteOrigin, listCountryCodes } from "@lib/util/site"
 import type { MetadataRoute } from "next"
 
 const STATIC_PATHS = [
   "",
   "/store",
-  "/shipping",
-  "/returns",
-  "/terms",
-  "/privacy",
   "/contact",
+  "/terms",
+  "/returns",
+  "/privacy",
+  "/shipping",
 ]
 const PAGE_SIZE = 200
 
@@ -34,23 +34,26 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const [origin, regions, products, categories, collections] = await Promise.all([
     getSiteOrigin(),
-    listRegions(),
+    listRegions().catch(() => []),
     listAll<Entry>((offset) =>
       sdk.store.product
         .list({ ...query, offset })
         .then((res) => ({ items: res.products, count: res.count }))
-    ),
+    ).catch(() => []),
     listAll<Entry>((offset) =>
       sdk.store.category
         .list({ ...query, offset })
         .then((res) => ({ items: res.product_categories, count: res.count }))
-    ),
+    ).catch(() => []),
     listAll<Entry>((offset) =>
       sdk.store.collection
         .list({ ...query, offset })
         .then((res) => ({ items: res.collections, count: res.count }))
-    ),
+    ).catch(() => []),
   ])
+
+  const regionCodes = listCountryCodes(regions)
+  const countryCodes = regionCodes.length ? regionCodes : [DEFAULT_COUNTRY_CODE]
 
   const toEntries = (base: string, prefix: string, items: Entry[]) =>
     items
@@ -60,7 +63,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         lastModified: item.updated_at ? new Date(item.updated_at) : undefined,
       }))
 
-  return listCountryCodes(regions).flatMap((countryCode) => {
+  return countryCodes.flatMap((countryCode) => {
     const base = `${origin}/${countryCode}`
     return [
       ...STATIC_PATHS.map((path) => ({ url: `${base}${path}` })),

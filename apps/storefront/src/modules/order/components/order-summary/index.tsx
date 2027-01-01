@@ -1,3 +1,4 @@
+import { TAX_DISPLAY_MODE, getTaxSummaryLabel } from "@lib/util/commerce-config"
 import { convertToLocale } from "@lib/util/money"
 import { HttpTypes } from "@medusajs/types"
 
@@ -50,7 +51,7 @@ const OrderSummary = ({ order }: OrderSummaryProps) => {
           </span>
         </div>
         <div className="flex items-center justify-between gap-4">
-          <span>Tax</span>
+          <span>{getTaxSummaryLabel(TAX_DISPLAY_MODE)}</span>
           <span className="text-ink tabular-nums">
             {formatAmount(order.tax_total)}
           </span>

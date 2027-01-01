@@ -3,7 +3,11 @@ import { clx } from "@modules/common/components/ui"
 import { PaymentElement } from "@stripe/react-stripe-js"
 import React, { useContext } from "react"
 
-import { getPaymentInfo, isManual } from "@lib/constants"
+import {
+  getPaymentDisplayLabel,
+  getPaymentInfo,
+  isManual,
+} from "@lib/constants"
 import { getPaymentErrorMessage } from "@lib/util/payment-error"
 import Radio from "@modules/common/components/radio"
 import SkeletonCardDetails from "@modules/skeletons/components/skeleton-card-details"
@@ -44,7 +48,7 @@ const PaymentContainer: React.FC<PaymentContainerProps> = ({
         <div className="flex flex-wrap items-center gap-3">
           <Radio checked={isSelected} />
           <span className="font-medium text-ink">
-            {paymentInfo?.title || paymentProviderId}
+            {getPaymentDisplayLabel(paymentProviderId)}
           </span>
           {isManual(paymentProviderId) && isDevelopment && (
             <PaymentTest className="hidden sm:inline-flex" />

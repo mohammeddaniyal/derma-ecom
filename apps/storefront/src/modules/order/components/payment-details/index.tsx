@@ -1,4 +1,8 @@
-import { getPaymentInfo, isStripeLike } from "@lib/constants"
+import {
+  getPaymentDisplayLabel,
+  getPaymentInfo,
+  isStripeLike,
+} from "@lib/constants"
 import { formatSafeDateTime } from "@lib/util/date"
 import { convertToLocale } from "@lib/util/money"
 import { HttpTypes } from "@medusajs/types"
@@ -24,8 +28,7 @@ const PaymentDetails = ({ order }: PaymentDetailsProps) => {
           <div className="flex flex-col gap-0.5">
             <p className="mb-1 font-medium text-ink">Payment method</p>
             <p className="text-ink-secondary" data-testid="payment-method">
-              {getPaymentInfo(payment.provider_id)?.title ||
-                payment.provider_id}
+              {getPaymentDisplayLabel(payment.provider_id)}
             </p>
           </div>
           <div className="flex flex-col gap-1 sm:col-span-2">

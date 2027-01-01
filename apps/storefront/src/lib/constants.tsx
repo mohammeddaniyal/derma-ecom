@@ -1,3 +1,4 @@
+import { resolvePaymentProviderLabel } from "@lib/util/commerce-config"
 import { CreditCard } from "@medusajs/icons"
 import Bancontact from "@modules/common/icons/bancontact"
 import Ideal from "@modules/common/icons/ideal"
@@ -68,6 +69,13 @@ export const getPaymentInfo = (providerId?: string) => {
   }
 
   return paymentInfoMap[providerId]
+}
+
+export const getPaymentDisplayLabel = (providerId?: string): string => {
+  return resolvePaymentProviderLabel(
+    providerId,
+    getPaymentInfo(providerId)?.title
+  )
 }
 
 export const isAdyen = (providerId?: string) => {

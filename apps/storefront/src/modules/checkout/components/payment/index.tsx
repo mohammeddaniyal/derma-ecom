@@ -6,7 +6,11 @@ import { HttpTypes } from "@medusajs/types"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { useCallback, useState } from "react"
 
-import { getPaymentInfo, isStripeLike } from "@lib/constants"
+import {
+  getPaymentDisplayLabel,
+  getPaymentInfo,
+  isStripeLike,
+} from "@lib/constants"
 import { initiatePaymentSession } from "@lib/data/cart"
 import { resolveCheckoutStep } from "@lib/util/checkout"
 import ErrorMessage from "@modules/checkout/components/error-message"
@@ -215,8 +219,7 @@ const Payment = ({
                 className="text-ink-secondary"
                 data-testid="payment-method-summary"
               >
-                {getPaymentInfo(activeSession.provider_id)?.title ||
-                  activeSession.provider_id}
+                {getPaymentDisplayLabel(activeSession.provider_id)}
               </p>
             </div>
             <div className="flex flex-col gap-1">

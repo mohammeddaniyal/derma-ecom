@@ -11,6 +11,7 @@ import { CART_UPDATED_EVENT } from "@lib/util/cart-events"
 import { convertToLocale } from "@lib/util/money"
 import { ChevronDownMini } from "@medusajs/icons"
 import { HttpTypes } from "@medusajs/types"
+import FreeShippingBar from "@modules/cart/components/free-shipping-bar"
 import DeleteButton from "@modules/common/components/delete-button"
 import LineItemOptions from "@modules/common/components/line-item-options"
 import LineItemPrice from "@modules/common/components/line-item-price"
@@ -242,6 +243,10 @@ const CartDropdown = ({
                     ))}
                 </div>
                 <div className="border-t border-line p-5 flex flex-col gap-y-4">
+                  <FreeShippingBar
+                    subtotal={subtotal}
+                    currencyCode={cartState.currency_code}
+                  />
                   <div className="flex items-center justify-between">
                     <span className="text-sm font-medium text-ink-secondary">
                       Subtotal

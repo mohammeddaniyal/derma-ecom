@@ -23,6 +23,12 @@ import {
 import { clampQuantity, getMaxOrderQuantity } from "../inventory"
 import { extractProductDetails } from "../product-details"
 import { formatSafeDate, formatSafeDateTime } from "../date"
+import {
+  PREPAID_PROVIDER_LABEL,
+  getFreeShippingProgress,
+  getTaxSummaryLabel,
+  resolvePaymentProviderLabel,
+} from "../commerce-config"
 
 test("getCheckoutStep infers address, delivery, or payment from cart state", () => {
   assert.equal(getCheckoutStep(null), "address")
@@ -477,4 +483,63 @@ test("buildLabelFilterHref generates InstantSearch routing URL for store label f
     href,
     "/store?product%5BrefinementList%5D%5Blabels%5D%5B0%5D=concern%3Abarrier-care"
   )
+})
+
+test("getFreeShippingProgress handles disabled thresholds, partial progress, and clamping", () => {
+  assert.deepEqual(getFreeShippingProgress(500, null), {
+    enabled: false,
+    remainingInr: 0,
+    percent: 0,
+    qualified: false,
+  })
+  assert.deepEqual(getFreeShippingProgress(500, 0), {
+    enabled: false,
+    remainingInr: 0,
+    percent: 0,
+    qualified: false,
+  })
+  assert.deepEqual(getFreeShippingProgress(250, 1000), {
+    enabled: true,
+    remainingInr: 750,
+    percent: 25,
+    qualified: false,
+  })
+  assert.deepEqual(getFreeShippingProgress(1000, 1000), {
+    enabled: true,
+    remainingInr: 0,
+    percent: 100,
+    qualified: true,
+  })
+  assert.deepEqual(getFreeShippingProgress(1450, 1000), {
+    enabled: true,
+    remainingInr: 0,
+    percent: 100,
+    qualified: true,
+  })
+})
+
+test("getTaxSummaryLabel returns expected copy for each D-08 tax display mode", () => {
+  assert.equal(getTaxSummaryLabel("neutral"), "Tax")
+  assert.equal(getTaxSummaryLabel("inclusive"), "Inclusive of all taxes")
+  assert.equal(getTaxSummaryLabel("exclusive"), "Taxes calculated at checkout")
+})
+
+test("resolvePaymentProviderLabel decouples PSP placeholders from UI components", () => {
+  assert.equal(
+    resolvePaymentProviderLabel("pp_system_default", "Manual Payment"),
+    "Manual Payment"
+  )
+  assert.equal(
+    resolvePaymentProviderLabel("pp_razorpay_default"),
+    PREPAID_PROVIDER_LABEL
+  )
+  assert.equal(
+    resolvePaymentProviderLabel("pp_cashfree_india"),
+    PREPAID_PROVIDER_LABEL
+  )
+  assert.equal(
+    resolvePaymentProviderLabel("pp_cod_manual"),
+    "Cash on Delivery (Unavailable)"
+  )
+  assert.equal(resolvePaymentProviderLabel(undefined), PREPAID_PROVIDER_LABEL)
 })
