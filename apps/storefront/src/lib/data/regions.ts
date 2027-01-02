@@ -7,6 +7,7 @@ import { getCacheOptions } from "./cookies"
 export const listRegions = async () => {
   const next = {
     ...(await getCacheOptions("regions")),
+    revalidate: 3600,
   }
 
   return await sdk.client
@@ -21,6 +22,7 @@ export const listRegions = async () => {
 export const retrieveRegion = async (id: string) => {
   const next = {
     ...(await getCacheOptions(["regions", id].join("-"))),
+    revalidate: 3600,
   }
 
   return await sdk.client
@@ -32,28 +34,30 @@ export const retrieveRegion = async (id: string) => {
     .then(({ region }) => region)
 }
 
-const regionMap = new Map<string, HttpTypes.StoreRegion>()
-
-export const getRegion = async (countryCode: string) => {
-  if (regionMap.has(countryCode)) {
-    return regionMap.get(countryCode)
-  }
-
+export const getRegion = async (countryCode?: string) => {
   const regions = await listRegions()
 
-  if (!regions) {
+  if (!regions?.length) {
     return null
   }
 
-  regions.forEach((region) => {
-    region.countries?.forEach((c) => {
-      regionMap.set(c?.iso_2 ?? "", region)
-    })
-  })
+  const normalized = countryCode?.trim().toLowerCase()
+  if (normalized) {
+    return (
+      regions.find((region) =>
+        region.countries?.some((c) => c?.iso_2?.toLowerCase() === normalized)
+      ) ?? null
+    )
+  }
 
-  const region = countryCode
-    ? regionMap.get(countryCode)
-    : regionMap.get("us")
-
-  return region
+  const defaultCountry = (
+    process.env.NEXT_PUBLIC_DEFAULT_REGION || "in"
+  ).toLowerCase()
+  return (
+    regions.find((region) =>
+      region.countries?.some((c) => c?.iso_2?.toLowerCase() === defaultCountry)
+    ) ??
+    regions[0] ??
+    null
+  )
 }

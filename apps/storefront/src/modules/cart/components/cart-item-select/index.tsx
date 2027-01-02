@@ -1,16 +1,13 @@
 "use client"
 
-import { IconBadge, clx } from "@modules/common/components/ui"
+import { clx } from "@modules/common/components/ui"
+import ChevronDown from "@modules/common/icons/chevron-down"
 import {
   SelectHTMLAttributes,
   forwardRef,
-  useEffect,
   useImperativeHandle,
   useRef,
-  useState,
 } from "react"
-
-import ChevronDown from "@modules/common/icons/chevron-down"
 
 type NativeSelectProps = {
   placeholder?: string
@@ -19,50 +16,37 @@ type NativeSelectProps = {
 } & Omit<SelectHTMLAttributes<HTMLSelectElement>, "size">
 
 const CartItemSelect = forwardRef<HTMLSelectElement, NativeSelectProps>(
-  ({ placeholder = "Select...", className, children, ...props }, ref) => {
+  ({ placeholder = "Qty", className, children, ...props }, ref) => {
     const innerRef = useRef<HTMLSelectElement>(null)
-    const [isPlaceholder, setIsPlaceholder] = useState(false)
 
     useImperativeHandle<HTMLSelectElement | null, HTMLSelectElement | null>(
       ref,
       () => innerRef.current
     )
 
-    useEffect(() => {
-      if (innerRef.current && innerRef.current.value === "") {
-        setIsPlaceholder(true)
-      } else {
-        setIsPlaceholder(false)
-      }
-    }, [innerRef.current?.value])
-
     return (
-      <div>
-        <IconBadge
-          onFocus={() => innerRef.current?.focus()}
-          onBlur={() => innerRef.current?.blur()}
-          className={clx(
-            "relative flex items-center txt-compact-small border text-ui-fg-base group",
-            className,
-            {
-              "text-ui-fg-subtle": isPlaceholder,
-            }
-          )}
+      <div
+        className={clx(
+          "relative inline-flex h-11 w-[72px] items-center rounded-md border border-line-strong/70 bg-canvas text-ink transition-colors hover:border-ink-secondary focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent",
+          className
+        )}
+      >
+        <select
+          ref={innerRef}
+          {...props}
+          className="h-full w-full appearance-none bg-transparent border-none pl-3 pr-7 text-base font-medium tabular-nums outline-none sm:text-sm disabled:opacity-50"
         >
-          <select
-            ref={innerRef}
-            {...props}
-            className="appearance-none bg-transparent border-none px-4 transition-colors duration-150 focus:border-gray-700 outline-none w-16 h-16 items-center justify-center"
-          >
-            <option disabled value="">
-              {placeholder}
-            </option>
-            {children}
-          </select>
-          <span className="absolute flex pointer-events-none justify-end w-8 group-hover:animate-pulse">
-            <ChevronDown />
-          </span>
-        </IconBadge>
+          <option disabled value="">
+            {placeholder}
+          </option>
+          {children}
+        </select>
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute right-2 flex items-center text-ink-secondary"
+        >
+          <ChevronDown size={14} />
+        </span>
       </div>
     )
   }

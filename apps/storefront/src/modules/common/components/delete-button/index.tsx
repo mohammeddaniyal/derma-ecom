@@ -8,37 +8,45 @@ const DeleteButton = ({
   id,
   children,
   className,
+  "aria-label": ariaLabel = "Remove item",
+  "data-testid": dataTestId,
 }: {
   id: string
   children?: React.ReactNode
   className?: string
+  "aria-label"?: string
+  "data-testid"?: string
 }) => {
   const [isDeleting, setIsDeleting] = useState(false)
 
-  const handleDelete = async (id: string) => {
+  const handleDelete = async (lineId: string) => {
     setIsDeleting(true)
-    await deleteLineItem(id)
+    await deleteLineItem(lineId)
       .then(notifyCartUpdated)
-      .catch((_err) => {
+      .catch(() => {
         setIsDeleting(false)
       })
   }
 
   return (
-    <div
+    <button
+      type="button"
+      onClick={() => void handleDelete(id)}
+      disabled={isDeleting}
+      aria-label={children ? undefined : ariaLabel}
+      data-testid={dataTestId}
       className={clx(
-        "flex items-center justify-between text-small-regular",
+        "inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-x-1 rounded-md text-sm text-ink-muted transition-colors hover:bg-surface hover:text-status-error-fg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-50",
         className
       )}
     >
-      <button
-        className="flex gap-x-1 text-ui-fg-subtle hover:text-ui-fg-base cursor-pointer"
-        onClick={() => handleDelete(id)}
-      >
-        {isDeleting ? <Spinner className="animate-spin" /> : <Trash />}
-        <span>{children}</span>
-      </button>
-    </div>
+      {isDeleting ? (
+        <Spinner className="animate-spin" aria-hidden="true" />
+      ) : (
+        <Trash aria-hidden="true" />
+      )}
+      {children && <span>{children}</span>}
+    </button>
   )
 }
 

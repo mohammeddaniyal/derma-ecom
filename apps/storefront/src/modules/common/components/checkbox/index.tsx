@@ -1,12 +1,13 @@
 import { Checkbox, Label } from "@modules/common/components/ui"
-import React from "react"
+import React, { useId } from "react"
 
 type CheckboxProps = {
   checked?: boolean
   onChange?: () => void
   label: string
   name?: string
-  'data-testid'?: string
+  id?: string
+  "data-testid"?: string
 }
 
 const CheckboxWithLabel: React.FC<CheckboxProps> = ({
@@ -14,24 +15,24 @@ const CheckboxWithLabel: React.FC<CheckboxProps> = ({
   onChange,
   label,
   name,
-  'data-testid': dataTestId
+  id,
+  "data-testid": dataTestId,
 }) => {
+  const generatedId = useId()
+  const inputId = id ?? generatedId
+
   return (
-    <div className="flex items-center space-x-2 ">
+    <div className="flex min-h-[44px] items-center gap-x-2.5">
       <Checkbox
-        className="text-base-regular flex items-center gap-x-2"
-        id="checkbox"
-        role="checkbox"
+        id={inputId}
         checked={checked}
-        readOnly
-        aria-checked={checked}
-        onClick={onChange}
+        onChange={onChange}
         name={name}
         data-testid={dataTestId}
       />
       <Label
-        htmlFor="checkbox"
-        className="!transform-none !txt-medium"
+        htmlFor={inputId}
+        className="!transform-none text-sm font-normal text-ink-secondary cursor-pointer select-none"
       >
         {label}
       </Label>

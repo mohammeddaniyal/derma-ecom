@@ -54,7 +54,6 @@ const OptionRefinements = () => {
   const { items, refine } = useRefinementList({
     attribute: OPTION_VALUES_ATTRIBUTE,
     limit: FACET_LIMIT,
-    // Alphabetical keeps a size or colour list stable as counts move around.
     sortBy: ["name:asc"],
     operator: "and",
   })
@@ -79,7 +78,7 @@ const OptionRefinements = () => {
             .filter((title) => !openTitles.includes(title))
         )
       }
-      className="flex flex-col gap-y-3 pr-6"
+      className="flex flex-col divide-y divide-line border-y border-line"
     >
       {groups.map((group) => {
         const isOpen = !closedGroups.includes(group.title)
@@ -93,46 +92,59 @@ const OptionRefinements = () => {
             value={group.title}
             className="overflow-hidden"
           >
-            <Accordion.Header>
-              <Accordion.Trigger className="flex w-full items-center justify-between py-3 text-left">
-                <div className="flex items-center gap-2">
-                  <span className="txt-compact-small-plus text-ui-fg-base">
-                    {group.title}
+            <Accordion.Header asChild>
+              <h2 className="m-0 flex w-full">
+                <Accordion.Trigger className="flex min-h-[48px] w-full items-center justify-between py-2.5 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent">
+                  <span className="flex items-center gap-2">
+                    <span className="text-xs font-semibold uppercase tracking-[0.06em] text-ink-muted">
+                      {group.title}
+                    </span>
+                    {selectedCount > 0 && (
+                      <span className="text-xs font-medium text-accent-ink tabular-nums">
+                        ({selectedCount})
+                      </span>
+                    )}
                   </span>
-                  <span className="txt-compact-small-plus text-ui-fg-muted">
-                    ({selectedCount})
+                  <span
+                    aria-hidden="true"
+                    className={clsx(
+                      "flex h-7 w-7 items-center justify-center text-ink-muted transition-transform duration-150 motion-reduce:transition-none",
+                      { "rotate-180": isOpen }
+                    )}
+                  >
+                    <ChevronDownMini />
                   </span>
-                </div>
-                <span
-                  className={clsx(
-                    "flex h-7 w-7 items-center justify-center text-ui-fg-muted transition-transform duration-150",
-                    { "rotate-180": isOpen }
-                  )}
-                >
-                  <ChevronDownMini />
-                </span>
-              </Accordion.Trigger>
+                </Accordion.Trigger>
+              </h2>
             </Accordion.Header>
             <Accordion.Content className="pb-4 pt-1">
               <div className="flex flex-wrap gap-2">
                 {group.values.map((value) => (
                   <button
                     key={value.value}
+                    type="button"
                     onClick={() => refine(value.value)}
                     aria-pressed={value.isRefined}
                     className={clsx(
-                      "border-ui-border-base border text-small-regular h-10 rounded-rounded px-3 flex items-center gap-x-1.5 transition-colors duration-150",
+                      "inline-flex min-h-[40px] items-center gap-x-1.5 rounded-md border px-3 text-xs font-medium transition-colors duration-150 motion-reduce:transition-none",
                       {
-                        "border-ui-border-interactive text-ui-fg-base":
+                        "border-accent bg-accent-tint text-accent-ink":
                           value.isRefined,
-                        "text-ui-fg-muted hover:text-ui-fg-base":
+                        "border-line bg-canvas text-ink-secondary hover:border-line-strong hover:text-ink":
                           !value.isRefined,
                       }
                     )}
                     data-testid="option-refinement"
                   >
-                    {value.label}
-                    <span className="text-ui-fg-muted">({value.count})</span>
+                    <span>{value.label}</span>
+                    <span
+                      className={clsx("tabular-nums", {
+                        "text-accent-ink/80": value.isRefined,
+                        "text-ink-muted": !value.isRefined,
+                      })}
+                    >
+                      ({value.count})
+                    </span>
                   </button>
                 ))}
               </div>

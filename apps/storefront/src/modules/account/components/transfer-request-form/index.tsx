@@ -1,26 +1,37 @@
 "use client"
 import { createTransferRequest } from "@lib/data/orders"
 import { CheckCircleMiniSolid, XCircleSolid } from "@medusajs/icons"
+import { HttpTypes } from "@medusajs/types"
 import { Heading, IconButton, Input, Text } from "@modules/common/components/ui"
 import { useActionState } from "react"
 // TODO: Re-add Toaster component when needed
 import { SubmitButton } from "@modules/checkout/components/submit-button"
-import { useEffect, useState } from "react"
+import { useState } from "react"
 
 export default function TransferRequestForm() {
   const [showSuccess, setShowSuccess] = useState(false)
 
-  const [state, formAction] = useActionState(createTransferRequest, {
-    success: false,
-    error: null,
-    order: null,
-  })
-
-  useEffect(() => {
-    if (state.success && state.order) {
-      setShowSuccess(true)
+  const [state, formAction] = useActionState(
+    async (
+      prevState: {
+        success: boolean
+        error: string | null
+        order: HttpTypes.StoreOrder | null
+      },
+      formData: FormData
+    ) => {
+      const result = await createTransferRequest(prevState, formData)
+      if (result.success && result.order) {
+        setShowSuccess(true)
+      }
+      return result
+    },
+    {
+      success: false,
+      error: null,
+      order: null,
     }
-  }, [state.success, state.order])
+  )
 
   return (
     <div className="flex flex-col gap-y-4 w-full">

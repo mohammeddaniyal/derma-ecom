@@ -2,8 +2,66 @@
 @import "tailwindcss/components";
 @import "tailwindcss/utilities";
 
+:root {
+  /* Quiet Clinical Everyday — provisional tokens swappable once D-11 lands */
+  --ds-bg-canvas: #ffffff;
+  --ds-bg-surface: #f7f7f5;
+  --ds-bg-frame: #efece7;
+  --ds-bg-footer: #161615;
+
+  --ds-fg-primary: #141413;
+  --ds-fg-secondary: #4a4a48;
+  --ds-fg-muted: #636360;
+  --ds-fg-on-dark: #e6e5e1;
+  --ds-fg-on-dark-muted: #b5b3ae;
+
+  --ds-border-subtle: #e5e4df;
+  --ds-border-strong: #757570;
+
+  --ds-accent: #1f4e4a;
+  --ds-accent-hover: #163936;
+  --ds-accent-tint: #eaf1f0;
+  --ds-accent-ink: #183e3a;
+
+  --ds-success-fg: #1e5a3c;
+  --ds-success-bg: #ecf6f0;
+  --ds-success-border: #b6dcc6;
+
+  --ds-warning-fg: #7a4a0b;
+  --ds-warning-bg: #fdf5e6;
+  --ds-warning-border: #e9cea0;
+
+  --ds-error-fg: #9e2626;
+  --ds-error-bg: #fcefef;
+  --ds-error-border: #e6b8b8;
+
+  --ds-info-fg: #1c4e78;
+  --ds-info-bg: #edf4fa;
+  --ds-info-border: #b8d2e8;
+}
+
+@layer base {
+  html {
+    background-color: var(--ds-bg-canvas);
+    color: var(--ds-fg-primary);
+    font-family: var(--font-body), Inter, -apple-system, BlinkMacSystemFont,
+      "Segoe UI", Roboto, "Helvetica Neue", Ubuntu, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    background-color: var(--ds-bg-canvas);
+    color: var(--ds-fg-primary);
+    overflow-x: clip;
+  }
+
+  :where(a:any-link, button, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--ds-accent);
+    outline-offset: 2px;
+  }
+}
+
 @layer utilities {
-  /* Chrome, Safari and Opera */
   .no-scrollbar::-webkit-scrollbar {
     display: none;
   }
@@ -13,17 +71,8 @@
   }
 
   .no-scrollbar {
-    -ms-overflow-style: none; /* IE and Edge */
-    scrollbar-width: none; /* Firefox */
-  }
-
-  input:focus ~ label,
-  input:not(:placeholder-shown) ~ label {
-    @apply -translate-y-2 text-xsmall-regular;
-  }
-
-  input:focus ~ label {
-    @apply left-0;
+    -ms-overflow-style: none;
+    scrollbar-width: none;
   }
 
   input:-webkit-autofill,
@@ -35,9 +84,9 @@
   select:-webkit-autofill,
   select:-webkit-autofill:hover,
   select:-webkit-autofill:focus {
-    border: 1px solid #212121;
-    -webkit-text-fill-color: #212121;
-    -webkit-box-shadow: 0 0 0px 1000px #fff inset;
+    border: 1px solid var(--ds-border-strong);
+    -webkit-text-fill-color: var(--ds-fg-primary);
+    -webkit-box-shadow: 0 0 0px 1000px var(--ds-bg-canvas) inset;
     transition: background-color 5000s ease-in-out 0s;
   }
 
@@ -47,19 +96,49 @@
   input[type="search"]::-webkit-search-results-decoration {
     -webkit-appearance: none;
   }
+
+  .ruh-marquee-track {
+    display: flex;
+    width: max-content;
+    animation: ruh-marquee 28s linear infinite;
+  }
+
+  .ruh-marquee:hover .ruh-marquee-track,
+  .ruh-marquee:focus-within .ruh-marquee-track {
+    animation-play-state: paused;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ruh-marquee-track {
+      animation: none;
+    }
+  }
+}
+
+@keyframes ruh-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
 }
 
 @layer components {
   .content-container {
-    @apply max-w-[1440px] w-full mx-auto px-6;
+    @apply max-w-[1320px] w-full mx-auto px-4 sm:px-6 lg:px-8;
+  }
+
+  .skip-link {
+    @apply sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:inline-flex focus:items-center focus:min-h-[44px] focus:px-4 focus:py-2 focus:rounded-md focus:bg-ink focus:text-white focus:text-sm focus:font-medium focus:shadow-lg;
   }
 
   .contrast-btn {
-    @apply px-4 py-2 border border-black rounded-full hover:bg-black hover:text-white transition-colors duration-200 ease-in;
+    @apply px-4 py-2 border border-ink rounded-full hover:bg-ink hover:text-white transition-colors duration-200 ease-in;
   }
 
   .text-xsmall-regular {
-    @apply text-[10px] leading-4 font-normal;
+    @apply text-xs leading-4 font-normal;
   }
 
   .text-small-regular {

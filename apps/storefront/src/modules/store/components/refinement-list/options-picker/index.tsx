@@ -1,12 +1,12 @@
 "use client"
 
 import * as Accordion from "@radix-ui/react-accordion"
-import { useEffect, useState } from "react"
-
 import { ChevronDownMini } from "@medusajs/icons"
-import { sdk } from "@lib/config"
 import { HttpTypes } from "@medusajs/types"
 import clsx from "clsx"
+import { useEffect, useState } from "react"
+
+import { sdk } from "@lib/config"
 
 type OptionsPickerProps = {
   selectedValueIds: string[]
@@ -35,6 +35,7 @@ const OptionsPicker = ({
 
         if (response?.product_options) {
           setOptions(response.product_options)
+          setOpenItems(response.product_options.map((option) => option.id))
         }
       } catch (error) {
         console.error("Failed to fetch product options", error)
@@ -44,28 +45,17 @@ const OptionsPicker = ({
     fetchOptions()
   }, [])
 
-  useEffect(() => {
-    if (options.length) {
-      setOpenItems(options.map((option) => option.id))
-    }
-  }, [options])
-
   if (!options.length) {
     return null
   }
 
   return (
-    <div className="flex flex-col gap-y-4">
-      <div className="flex items-center justify-between px-1">
-        <span className="txt-compact-small-plus text-ui-fg-subtle">
-          Options
-        </span>
-      </div>
+    <div className="flex flex-col gap-y-3">
       <Accordion.Root
         type="multiple"
         value={openItems}
         onValueChange={(values) => setOpenItems(values as string[])}
-        className="flex flex-col gap-y-3 pr-6"
+        className="flex flex-col divide-y divide-line border-y border-line"
       >
         {options.map((option) => {
           const values =
@@ -103,27 +93,32 @@ const OptionsPicker = ({
               value={option.id}
               className="overflow-hidden"
             >
-              <Accordion.Header>
-                <Accordion.Trigger className="flex w-full items-center justify-between py-3 text-left">
-                  <div className="flex items-center gap-2">
-                    <span className="txt-compact-small-plus text-ui-fg-base">
-                      {option.title || "Option"}
+              <Accordion.Header asChild>
+                <h2 className="m-0 flex w-full">
+                  <Accordion.Trigger className="flex min-h-[48px] w-full items-center justify-between py-2.5 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent">
+                    <span className="flex items-center gap-2">
+                      <span className="text-xs font-semibold uppercase tracking-[0.06em] text-ink-muted">
+                        {option.title || "Option"}
+                      </span>
+                      {selectedCount > 0 && (
+                        <span className="text-xs font-medium text-accent-ink tabular-nums">
+                          ({selectedCount})
+                        </span>
+                      )}
                     </span>
-                    <span className="txt-compact-small-plus text-ui-fg-muted">
-                      ({selectedCount})
+                    <span
+                      aria-hidden="true"
+                      className={clsx(
+                        "flex h-7 w-7 items-center justify-center text-ink-muted transition-transform duration-150 motion-reduce:transition-none",
+                        {
+                          "rotate-180": isOpen,
+                        }
+                      )}
+                    >
+                      <ChevronDownMini />
                     </span>
-                  </div>
-                  <span
-                    className={clsx(
-                      "flex h-7 w-7 items-center justify-center text-ui-fg-muted transition-transform duration-150",
-                      {
-                        "rotate-180": isOpen,
-                      }
-                    )}
-                  >
-                    <ChevronDownMini />
-                  </span>
-                </Accordion.Trigger>
+                  </Accordion.Trigger>
+                </h2>
               </Accordion.Header>
               <Accordion.Content className="pb-4 pt-1">
                 <div className="flex flex-wrap gap-2">
@@ -133,13 +128,14 @@ const OptionsPicker = ({
                     return (
                       <button
                         key={value.id}
+                        type="button"
                         onClick={() => toggleValue(value.id)}
                         className={clsx(
-                          "border-ui-border-base border text-small-regular h-10 rounded-rounded px-3 flex items-center transition-colors duration-150",
+                          "inline-flex min-h-[40px] items-center rounded-md border px-3 text-xs font-medium transition-colors duration-150 motion-reduce:transition-none",
                           {
-                            "border-ui-border-interactive text-ui-fg-base":
+                            "border-accent bg-accent-tint text-accent-ink":
                               isSelected,
-                            "text-ui-fg-muted hover:text-ui-fg-base":
+                            "border-line bg-canvas text-ink-secondary hover:border-line-strong hover:text-ink":
                               !isSelected,
                           }
                         )}

@@ -1,10 +1,11 @@
 import "server-only"
 import { headers } from "next/headers"
+import { BRAND_NAME } from "./brand"
 
-export const STORE_NAME = "Medusa Store"
+export const STORE_NAME = BRAND_NAME
 
 export const DEFAULT_COUNTRY_CODE = (
-  process.env.NEXT_PUBLIC_DEFAULT_REGION || "dk"
+  process.env.NEXT_PUBLIC_DEFAULT_REGION || "in"
 ).toLowerCase()
 
 const configuredUrl = () => process.env.NEXT_PUBLIC_BASE_URL?.replace(/\/$/, "")

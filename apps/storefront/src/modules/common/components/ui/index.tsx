@@ -8,6 +8,7 @@ import {
   TableHTMLAttributes,
   TdHTMLAttributes,
   ThHTMLAttributes,
+  useId,
 } from "react"
 
 // TODO: Add Toaster component back when needed for notifications
@@ -42,10 +43,10 @@ export const Heading = forwardRef<HTMLHeadingElement, HeadingProps>(
       <Component
         ref={ref}
         className={clsx(
-          "font-semibold",
-          Component === "h1" && "text-3xl",
-          Component === "h2" && "text-2xl",
-          Component === "h3" && "text-xl",
+          "font-display font-semibold text-ink tracking-tight",
+          Component === "h1" && "text-3xl leading-[1.2]",
+          Component === "h2" && "text-2xl leading-[1.25]",
+          Component === "h3" && "text-xl leading-[1.3]",
           className
         )}
         {...props}
@@ -57,10 +58,37 @@ export const Heading = forwardRef<HTMLHeadingElement, HeadingProps>(
 )
 Heading.displayName = "Heading"
 
+// Button style helper so links render directly as CTAs without nesting <button> inside <a>.
+export type ButtonVariant = "primary" | "accent" | "secondary" | "transparent"
+export type ButtonSize = "small" | "medium" | "large"
+
+export const buttonClassName = ({
+  variant = "primary",
+  size = "medium",
+  className,
+}: {
+  variant?: ButtonVariant
+  size?: ButtonSize
+  className?: string
+} = {}) =>
+  clsx(
+    "inline-flex gap-2 items-center justify-center rounded-md font-medium transition-colors duration-150 motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50",
+    variant === "primary" && "bg-ink text-white hover:bg-ink-secondary",
+    variant === "accent" && "bg-accent text-white hover:bg-accent-hover",
+    variant === "secondary" &&
+      "bg-canvas text-ink border border-line-strong hover:bg-surface",
+    variant === "transparent" &&
+      "bg-transparent text-ink hover:bg-surface",
+    size === "small" && "min-h-[36px] h-9 px-3 text-sm",
+    size === "medium" && "min-h-[44px] h-11 px-4 text-sm",
+    size === "large" && "min-h-[48px] h-12 px-6 text-base",
+    className
+  )
+
 // Button Component
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
-  variant?: "primary" | "secondary" | "transparent"
-  size?: "small" | "medium" | "large"
+  variant?: ButtonVariant
+  size?: ButtonSize
   isLoading?: boolean
 }
 
@@ -81,17 +109,8 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       <button
         ref={ref}
         disabled={disabled || isLoading}
-        className={clsx(
-          "inline-flex gap-2 items-center justify-center rounded-md font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
-          variant === "primary" && "bg-black text-white hover:bg-gray-800",
-          variant === "secondary" &&
-            "bg-white text-black border border-gray-200 hover:bg-gray-50",
-          variant === "transparent" && "bg-transparent hover:bg-gray-100",
-          size === "small" && "h-8 px-3 text-sm",
-          size === "medium" && "h-10 px-4",
-          size === "large" && "h-12 px-6 text-lg",
-          className
-        )}
+        aria-busy={isLoading || undefined}
+        className={buttonClassName({ variant, size, className })}
         {...props}
       >
         {isLoading ? "Loading..." : children}
@@ -109,7 +128,7 @@ export const Container = forwardRef<HTMLDivElement, ContainerProps>(
     return (
       <div
         ref={ref}
-        className={clsx("bg-white rounded-lg p-4", className)}
+        className={clsx("bg-canvas rounded-lg p-4", className)}
         {...props}
       >
         {children}
@@ -121,7 +140,7 @@ Container.displayName = "Container"
 
 // Badge Component
 type BadgeProps = HTMLAttributes<HTMLSpanElement> & {
-  color?: "green" | "red" | "blue" | "orange" | "grey" | "purple"
+  color?: "green" | "red" | "blue" | "orange" | "grey" | "purple" | "accent"
 }
 
 export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(
@@ -130,13 +149,18 @@ export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(
       <span
         ref={ref}
         className={clsx(
-          "inline-flex items-center rounded-full px-2 py-1 text-xs font-medium",
-          color === "green" && "bg-green-100 text-green-700",
-          color === "red" && "bg-red-100 text-red-700",
-          color === "blue" && "bg-blue-100 text-blue-700",
-          color === "orange" && "bg-orange-100 text-orange-700",
-          color === "grey" && "bg-gray-100 text-gray-700",
-          color === "purple" && "bg-purple-100 text-purple-700",
+          "inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-medium",
+          color === "green" &&
+            "bg-status-success-bg text-status-success-fg border-status-success-border",
+          color === "red" &&
+            "bg-status-error-bg text-status-error-fg border-status-error-border",
+          color === "blue" &&
+            "bg-status-info-bg text-status-info-fg border-status-info-border",
+          color === "orange" &&
+            "bg-status-warning-bg text-status-warning-fg border-status-warning-border",
+          color === "grey" && "bg-surface text-ink-secondary border-line",
+          color === "purple" && "bg-accent-tint text-accent-ink border-line",
+          color === "accent" && "bg-accent-tint text-accent-ink border-accent/20",
           className
         )}
         {...props}
@@ -157,7 +181,7 @@ export const IconBadge = forwardRef<HTMLSpanElement, IconBadgeProps>(
       <span
         ref={ref}
         className={clsx(
-          "inline-flex items-center justify-center rounded-full bg-gray-100 p-1",
+          "inline-flex items-center justify-center rounded-full bg-surface text-ink-secondary p-1.5",
           className
         )}
         {...props}
@@ -173,12 +197,13 @@ IconBadge.displayName = "IconBadge"
 type IconButtonProps = ButtonHTMLAttributes<HTMLButtonElement>
 
 export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
-  ({ className, children, ...props }, ref) => {
+  ({ className, type = "button", children, ...props }, ref) => {
     return (
       <button
         ref={ref}
+        type={type}
         className={clsx(
-          "inline-flex items-center justify-center rounded-md p-2 hover:bg-gray-100 transition-colors focus-visible:outline-none focus-visible:ring-2",
+          "inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md p-2 text-ink-secondary hover:bg-surface hover:text-ink transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
           className
         )}
         {...props}
@@ -214,14 +239,22 @@ type InputProps = InputHTMLAttributes<HTMLInputElement> & {
 }
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(
-  ({ className, label, ...props }, ref) => {
+  ({ className, label, id, ...props }, ref) => {
+    const generatedId = useId()
+    const inputId = id ?? generatedId
+
     return (
-      <div className="flex flex-col gap-1">
-        {label && <Label>{label}</Label>}
+      <div className="flex flex-col gap-1.5">
+        {label && (
+          <Label htmlFor={inputId} className="text-ink-secondary">
+            {label}
+          </Label>
+        )}
         <input
           ref={ref}
+          id={inputId}
           className={clsx(
-            "flex h-10 w-full rounded-md border border-gray-200 bg-white px-3 py-2 text-sm placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-900 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50",
+            "flex min-h-[48px] h-12 w-full rounded-md border border-line-strong bg-canvas px-3.5 py-2 text-base md:text-sm text-ink placeholder:text-ink-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50 aria-[invalid=true]:border-status-error-fg",
             className
           )}
           {...props}
@@ -377,19 +410,22 @@ type RadioGroupItemProps = InputHTMLAttributes<HTMLInputElement> & {
 
 const RadioGroupItem = forwardRef<HTMLInputElement, RadioGroupItemProps>(
   ({ className, label, id, ...props }, ref) => {
+    const generatedId = useId()
+    const inputId = id ?? generatedId
+
     return (
       <div className="flex items-center gap-2">
         <input
           ref={ref}
           type="radio"
-          id={id}
+          id={inputId}
           className={clsx(
-            "h-4 w-4 border-gray-300 text-gray-900 focus:ring-gray-900",
+            "h-4 w-4 border-line-strong text-accent accent-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
             className
           )}
           {...props}
         />
-        {label && <Label htmlFor={id}>{label}</Label>}
+        {label && <Label htmlFor={inputId}>{label}</Label>}
       </div>
     )
   }
@@ -407,19 +443,22 @@ type CheckboxProps = Omit<InputHTMLAttributes<HTMLInputElement>, "type"> & {
 
 export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
   ({ className, label, id, ...props }, ref) => {
+    const generatedId = useId()
+    const inputId = id ?? generatedId
+
     return (
       <div className="flex items-center gap-2">
         <input
           ref={ref}
           type="checkbox"
-          id={id}
+          id={inputId}
           className={clsx(
-            "h-4 w-4 rounded border-gray-300 text-gray-900 focus:ring-gray-900",
+            "h-4 w-4 rounded border-line-strong text-accent accent-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
             className
           )}
           {...props}
         />
-        {label && <Label htmlFor={id}>{label}</Label>}
+        {label && <Label htmlFor={inputId}>{label}</Label>}
       </div>
     )
   }

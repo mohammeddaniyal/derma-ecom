@@ -1,147 +1,135 @@
 "use client"
 
-import { Popover, PopoverPanel, Transition } from "@headlessui/react"
-import useToggleState from "@lib/hooks/use-toggle-state"
-import { ArrowRightMini, XMark } from "@medusajs/icons"
+import {
+  Dialog,
+  DialogPanel,
+  DialogTitle,
+  Transition,
+  TransitionChild,
+} from "@headlessui/react"
+import { BRAND_COUNTRY_LABEL, BRAND_NAME } from "@lib/util/brand"
+import { BarsThree, XMark } from "@medusajs/icons"
 import { HttpTypes } from "@medusajs/types"
+import BrandLogo from "@modules/common/components/brand-logo"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
-import { Text, clx } from "@modules/common/components/ui"
-import { Fragment } from "react"
-import CountrySelect from "../country-select"
-import LanguageSelect from "../language-select"
 import { Locale } from "@lib/data/locales"
+import { Fragment, useState } from "react"
 
-
-const SideMenuItems = {
-  Home: "/",
-  Store: "/store",
-  Account: "/account",
-  Cart: "/cart",
-}
+const SideMenuItems = [
+  { label: "Home", href: "/", testId: "home-link" },
+  { label: "Shop", href: "/store", testId: "store-link" },
+  { label: "Search", href: "/search", testId: "search-link" },
+  { label: "Account", href: "/account", testId: "account-link" },
+  { label: "Bag", href: "/cart", testId: "cart-link" },
+]
 
 type SideMenuProps = {
-  regions: HttpTypes.StoreRegion[] | null
-  locales: Locale[] | null
-  currentLocale: string | null
+  regions?: HttpTypes.StoreRegion[] | null
+  locales?: Locale[] | null
+  currentLocale?: string | null
 }
 
-const SideMenu = ({ regions, locales, currentLocale }: SideMenuProps) => {
-  const countryToggleState = useToggleState()
-  const languageToggleState = useToggleState()
+const SideMenu = (_props: SideMenuProps) => {
+  const [open, setOpen] = useState(false)
+  const close = () => setOpen(false)
 
   return (
-    <div className="h-full">
-      <div className="flex items-center h-full">
-        <Popover className="h-full flex">
-          {({ open, close }) => (
-            <>
-              <div className="relative flex h-full">
-                <Popover.Button
-                  data-testid="nav-menu-button"
-                  className="relative h-full flex items-center transition-all ease-out duration-200 focus:outline-none hover:text-ui-fg-base"
-                >
-                  Menu
-                </Popover.Button>
-              </div>
+    <div className="h-full flex items-center">
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        data-testid="nav-menu-button"
+        aria-label="Open menu"
+        aria-expanded={open}
+        className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-md px-2 text-sm font-medium text-ink-secondary hover:bg-surface hover:text-ink transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      >
+        <BarsThree aria-hidden="true" />
+        <span className="hidden sm:inline">Menu</span>
+      </button>
 
-              {open && (
-                <div
-                  className="fixed inset-0 z-[50] bg-black/0 pointer-events-auto"
-                  onClick={close}
-                  data-testid="side-menu-backdrop"
-                />
-              )}
+      <Transition appear show={open} as={Fragment}>
+        <Dialog as="div" className="relative z-[75]" onClose={close}>
+          <TransitionChild
+            as={Fragment}
+            enter="ease-out duration-200 motion-reduce:transition-none"
+            enterFrom="opacity-0"
+            enterTo="opacity-100"
+            leave="ease-in duration-150 motion-reduce:transition-none"
+            leaveFrom="opacity-100"
+            leaveTo="opacity-0"
+          >
+            <div
+              className="fixed inset-0 bg-ink/45 backdrop-blur-[1px]"
+              aria-hidden="true"
+              data-testid="side-menu-backdrop"
+            />
+          </TransitionChild>
 
-              <Transition
-                show={open}
+          <div className="fixed inset-0 overflow-hidden">
+            <div className="pointer-events-none fixed inset-y-0 left-0 flex max-w-full pr-8 sm:pr-10">
+              <TransitionChild
                 as={Fragment}
-                enter="transition ease-out duration-150"
-                enterFrom="opacity-0"
-                enterTo="opacity-100 backdrop-blur-2xl"
-                leave="transition ease-in duration-150"
-                leaveFrom="opacity-100 backdrop-blur-2xl"
-                leaveTo="opacity-0"
+                enter="transform transition ease-in-out duration-200 motion-reduce:transition-none"
+                enterFrom="-translate-x-full"
+                enterTo="translate-x-0"
+                leave="transform transition ease-in-out duration-150 motion-reduce:transition-none"
+                leaveFrom="translate-x-0"
+                leaveTo="-translate-x-full"
               >
-                <PopoverPanel className="flex flex-col absolute w-full pr-4 sm:pr-0 sm:w-1/3 2xl:w-1/4 sm:min-w-min h-[calc(100vh-1rem)] z-[51] inset-x-0 text-sm text-ui-fg-on-color m-2 backdrop-blur-2xl">
-                  <div
-                    data-testid="nav-menu-popup"
-                    className="flex flex-col h-full bg-[rgba(3,7,18,0.5)] rounded-rounded justify-between p-6"
-                  >
-                    <div className="flex justify-end" id="xmark">
+                <DialogPanel
+                  data-testid="nav-menu-popup"
+                  className="pointer-events-auto flex h-full w-screen max-w-xs flex-col justify-between border-r border-line bg-canvas p-6 text-ink shadow-xl"
+                >
+                  <div>
+                    <div className="flex items-center justify-between border-b border-line pb-4">
+                      <DialogTitle className="flex items-center">
+                        <span className="sr-only">{BRAND_NAME}</span>
+                        <BrandLogo tone="light" size="sm" />
+                      </DialogTitle>
                       <button
+                        type="button"
                         data-testid="close-menu-button"
                         onClick={close}
                         aria-label="Close menu"
+                        className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md text-ink-secondary hover:bg-surface hover:text-ink transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                       >
-                        <XMark />
+                        <XMark aria-hidden="true" />
                       </button>
                     </div>
-                    <ul className="flex flex-col gap-6 items-start justify-start">
-                      {Object.entries(SideMenuItems).map(([name, href]) => {
-                        return (
-                          <li key={name}>
+
+                    <nav aria-label="Mobile" className="mt-6">
+                      <ul className="flex flex-col gap-1">
+                        {SideMenuItems.map((item) => (
+                          <li key={item.href}>
                             <LocalizedClientLink
-                              href={href}
-                              className="text-3xl leading-10 hover:text-ui-fg-disabled"
+                              href={item.href}
+                              className="flex min-h-[48px] items-center rounded-md px-2 font-display text-xl font-medium text-ink hover:bg-surface hover:text-accent transition-colors"
                               onClick={close}
-                              data-testid={`${name.toLowerCase()}-link`}
+                              data-testid={item.testId}
                             >
-                              {name}
+                              {item.label}
                             </LocalizedClientLink>
                           </li>
-                        )
-                      })}
-                    </ul>
-                    <div className="flex flex-col gap-y-6">
-                      {!!locales?.length && (
-                        <div
-                          className="flex justify-between"
-                          onMouseEnter={languageToggleState.open}
-                          onMouseLeave={languageToggleState.close}
-                        >
-                          <LanguageSelect
-                            toggleState={languageToggleState}
-                            locales={locales}
-                            currentLocale={currentLocale}
-                          />
-                          <ArrowRightMini
-                            className={clx(
-                              "transition-transform duration-150",
-                              languageToggleState.state ? "-rotate-90" : ""
-                            )}
-                          />
-                        </div>
-                      )}
-                      <div
-                        className="flex justify-between"
-                        onMouseEnter={countryToggleState.open}
-                        onMouseLeave={countryToggleState.close}
-                      >
-                        {regions && (
-                          <CountrySelect
-                            toggleState={countryToggleState}
-                            regions={regions}
-                          />
-                        )}
-                        <ArrowRightMini
-                          className={clx(
-                            "transition-transform duration-150",
-                            countryToggleState.state ? "-rotate-90" : ""
-                          )}
-                        />
-                      </div>
-                      <Text className="flex justify-between txt-compact-small">
-                        © {new Date().getFullYear()} Medusa Store. All rights
-                        reserved.
-                      </Text>
-                    </div>
+                        ))}
+                      </ul>
+                    </nav>
                   </div>
-                </PopoverPanel>
-              </Transition>
-            </>
-          )}
-        </Popover>
-      </div>
+
+                  <div className="flex flex-col gap-2 border-t border-line pt-4 text-xs text-ink-muted">
+                    <p className="font-medium text-ink-secondary">
+                      Shipping across {BRAND_COUNTRY_LABEL}
+                    </p>
+                    <p>
+                      © {new Date().getFullYear()} {BRAND_NAME}. All rights
+                      reserved.
+                    </p>
+                  </div>
+                </DialogPanel>
+              </TransitionChild>
+            </div>
+          </div>
+        </Dialog>
+      </Transition>
     </div>
   )
 }

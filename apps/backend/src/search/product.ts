@@ -13,31 +13,38 @@ import { resolveProductIds } from "./helpers/resolve-product-ids";
 const PRODUCT_GRAPH_FIELDS = [
   "id",
   "title",
+  "subtitle",
   "description",
   "handle",
   "thumbnail",
   "status",
   "created_at",
+  "metadata",
   "sales_channels.id",
   "categories.name",
   "tags.value",
   "options.title",
   "options.values.value",
+  "variants.id",
+  "variants.title",
 ];
 
 type ProductRow = {
   id: string;
   title?: string | null;
+  subtitle?: string | null;
   description?: string | null;
   handle?: string | null;
   thumbnail?: string | null;
   status?: string | null;
   created_at?: string | Date | null;
   deleted_at?: string | Date | null;
+  metadata?: Record<string, unknown> | null;
   sales_channels?: ({ id?: string | null } | null)[] | null;
   categories?: ({ name?: string | null } | null)[] | null;
   tags?: ({ value?: string | null } | null)[] | null;
   options?: ProductOptionRow[] | null;
+  variants?: ({ id?: string | null; title?: string | null } | null)[] | null;
 };
 
 const productFields = search.define({
@@ -46,10 +53,14 @@ const productFields = search.define({
   status: search.keyword().filterable().retrievable(false),
   sales_channel_ids: search.keyword().array().filterable().retrievable(false),
   title: search.text().searchable({ weight: 3 }).sortable().retrievable(),
+  subtitle: search.text().searchable({ weight: 1 }).retrievable(),
   description: search.text().searchable({ weight: 1 }),
   handle: search.keyword().retrievable(),
   // Returned on hits only: never filtered, sorted or faceted on.
   thumbnail: search.keyword().retrievable(),
+  net_quantity: search.keyword().retrievable(),
+  default_variant_id: search.keyword().retrievable(),
+  variant_count: search.integer().retrievable(),
   created_at: search.date().sortable().retrievable(),
   category: search.keyword().array().filterable().facetable().retrievable(),
   labels: search.keyword().array().filterable().facetable().retrievable(),
@@ -67,6 +78,23 @@ type ProductDocument = SearchTypes.InferSearchDocumentType<
   typeof productFields
 >;
 
+function extractNetQuantity(
+  metadata: Record<string, unknown> | null | undefined,
+  variants: ({ id?: string | null; title?: string | null } | null)[],
+): string | null {
+  const fromMeta = metadata?.net_quantity;
+  if (typeof fromMeta === "string" && fromMeta.trim().length > 0) {
+    return fromMeta.trim();
+  }
+  if (variants.length === 1) {
+    const title = variants[0]?.title?.trim();
+    if (title && title.toLowerCase() !== "default variant") {
+      return title;
+    }
+  }
+  return null;
+}
+
 function toDocument(
   product: ProductRow,
   pricing: Parameters<typeof toProductPricing>[0],
@@ -80,15 +108,23 @@ function toDocument(
   const salesChannelIds = (product.sales_channels ?? [])
     .map((salesChannel) => salesChannel?.id?.trim())
     .filter((id): id is string => Boolean(id));
+  const variants = (product.variants ?? []).filter(
+    (variant): variant is { id?: string | null; title?: string | null } =>
+      Boolean(variant?.id),
+  );
 
   return {
     id: product.id,
     status: product.status ?? null,
     sales_channel_ids: salesChannelIds,
     title: product.title ?? null,
+    subtitle: product.subtitle?.trim() || null,
     description: product.description ?? null,
     handle: product.handle ?? null,
     thumbnail: product.thumbnail ?? null,
+    net_quantity: extractNetQuantity(product.metadata, variants),
+    default_variant_id: variants[0]?.id ?? null,
+    variant_count: variants.length,
     created_at: product.created_at ?? null,
     category,
     labels,

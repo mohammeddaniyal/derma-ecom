@@ -1,6 +1,7 @@
+import { BRAND_COUNTRY_LABEL, BRAND_NAME } from "@lib/util/brand"
+import BrandLogo from "@modules/common/components/brand-logo"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import ChevronDown from "@modules/common/icons/chevron-down"
-import MedusaCTA from "@modules/layout/components/medusa-cta"
 
 export default function CheckoutLayout({
   children,
@@ -8,36 +9,52 @@ export default function CheckoutLayout({
   children: React.ReactNode
 }) {
   return (
-    <div className="w-full bg-white relative small:min-h-screen">
-      <div className="h-16 bg-white border-b ">
-        <nav className="flex h-full items-center content-container justify-between">
+    <div className="flex min-h-screen w-full flex-col bg-canvas text-ink">
+      <a href="#main-content" className="skip-link">
+        Skip to main content
+      </a>
+      <header className="h-14 lg:h-16 bg-canvas border-b border-line">
+        <nav
+          aria-label="Checkout"
+          className="flex h-full items-center content-container justify-between gap-4"
+        >
           <LocalizedClientLink
             href="/cart"
-            className="text-small-semi text-ui-fg-base flex items-center gap-x-2 uppercase flex-1 basis-0"
+            className="inline-flex min-h-[44px] items-center gap-x-1.5 text-sm font-medium text-ink-secondary hover:text-ink transition-colors flex-1 basis-0"
             data-testid="back-to-cart-link"
           >
-            <ChevronDown className="rotate-90" size={16} />
-            <span className="mt-px hidden small:block txt-compact-plus text-ui-fg-subtle hover:text-ui-fg-base ">
-              Back to shopping cart
-            </span>
-            <span className="mt-px block small:hidden txt-compact-plus text-ui-fg-subtle hover:text-ui-fg-base">
-              Back
-            </span>
+            <ChevronDown className="rotate-90 shrink-0" size={16} aria-hidden="true" />
+            <span className="hidden md:inline">Back to bag</span>
+            <span className="md:hidden">Back</span>
           </LocalizedClientLink>
           <LocalizedClientLink
             href="/"
-            className="txt-compact-xlarge-plus text-ui-fg-subtle hover:text-ui-fg-base uppercase"
+            aria-label={BRAND_NAME}
+            className="inline-flex min-h-[44px] items-center hover:opacity-80 transition-opacity"
             data-testid="store-link"
           >
-            Medusa Store
+            <BrandLogo tone="light" size="sm" />
           </LocalizedClientLink>
-          <div className="flex-1 basis-0" />
+          <div className="flex flex-1 basis-0 justify-end">
+            <span className="hidden sm:inline text-xs text-ink-muted">
+              {BRAND_COUNTRY_LABEL}
+            </span>
+          </div>
         </nav>
-      </div>
-      <div className="relative" data-testid="checkout-container">{children}</div>
-      <div className="py-4 w-full flex items-center justify-center">
-        <MedusaCTA />
-      </div>
+      </header>
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="relative flex-1 focus:outline-none"
+        data-testid="checkout-container"
+      >
+        {children}
+      </main>
+      <footer className="border-t border-line py-5">
+        <div className="content-container flex items-center justify-center text-xs text-ink-muted">
+          © {new Date().getFullYear()} {BRAND_NAME}. All rights reserved.
+        </div>
+      </footer>
     </div>
   )
 }

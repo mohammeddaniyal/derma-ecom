@@ -1,9 +1,12 @@
+"use client"
+
+import { useActionState } from "react"
+
 import { login } from "@lib/data/customer"
 import { LOGIN_VIEW } from "@modules/account/templates/login-template"
 import ErrorMessage from "@modules/checkout/components/error-message"
 import { SubmitButton } from "@modules/checkout/components/submit-button"
 import Input from "@modules/common/components/input"
-import { useActionState } from "react"
 
 type Props = {
   setCurrentView: (view: LOGIN_VIEW) => void
@@ -14,61 +17,72 @@ const Login = ({ setCurrentView }: Props) => {
 
   return (
     <div
-      className="max-w-sm w-full flex flex-col items-center"
+      className="flex w-full flex-col items-stretch"
       data-testid="login-page"
     >
-      <h1 className="text-large-semi uppercase mb-6">Welcome back</h1>
-      <p className="text-center text-base-regular text-ui-fg-base mb-8">
-        Sign in to access an enhanced shopping experience.
-      </p>
+      <div className="mb-6 flex flex-col gap-1.5 text-center">
+        <h1 className="font-display text-2xl font-semibold tracking-[-0.015em] text-ink">
+          Welcome back
+        </h1>
+        <p className="text-sm text-ink-secondary">
+          Sign in to view orders and saved addresses.
+        </p>
+      </div>
+
       {message?.state === "verification_required" && (
         <div
-          className="w-full mb-6 text-center text-base-regular text-ui-fg-base bg-ui-bg-subtle border border-ui-border-base rounded-rounded p-4"
+          role="status"
+          className="mb-5 rounded-lg border border-status-info-border bg-status-info-bg p-4 text-sm text-status-info-fg"
           data-testid="login-verification-message"
         >
           We sent a verification link to <strong>{message.email}</strong>.
           Please verify your email, then sign in.
         </div>
       )}
-      <form className="w-full" action={formAction}>
-        <div className="flex flex-col w-full gap-y-2">
-          <Input
-            label="Email"
-            name="email"
-            type="email"
-            title="Enter a valid email address."
-            autoComplete="email"
-            required
-            data-testid="email-input"
-          />
-          <Input
-            label="Password"
-            name="password"
-            type="password"
-            autoComplete="current-password"
-            required
-            data-testid="password-input"
-          />
-        </div>
+
+      <form className="flex w-full flex-col gap-4" action={formAction}>
+        <Input
+          label="Email"
+          name="email"
+          type="email"
+          title="Enter a valid email address."
+          autoComplete="email"
+          required
+          data-testid="email-input"
+        />
+        <Input
+          label="Password"
+          name="password"
+          type="password"
+          autoComplete="current-password"
+          required
+          data-testid="password-input"
+        />
         <ErrorMessage
           error={message?.state === "error" ? message.error : null}
           data-testid="login-error-message"
         />
-        <SubmitButton data-testid="sign-in-button" className="w-full mt-6">
+        <SubmitButton
+          variant="accent"
+          size="large"
+          className="mt-2 w-full"
+          data-testid="sign-in-button"
+        >
           Sign in
         </SubmitButton>
       </form>
-      <span className="text-center text-ui-fg-base text-small-regular mt-6">
-        Not a member?{" "}
+
+      <p className="mt-6 text-center text-sm text-ink-secondary">
+        Don&apos;t have an account?{" "}
         <button
+          type="button"
           onClick={() => setCurrentView(LOGIN_VIEW.REGISTER)}
-          className="underline"
+          className="inline-flex min-h-[44px] items-center font-medium text-accent hover:text-accent-hover underline underline-offset-4"
           data-testid="register-button"
         >
-          Join us
+          Create account
         </button>
-        .
-      </span>
+      </p>
     </div>
   )
 }

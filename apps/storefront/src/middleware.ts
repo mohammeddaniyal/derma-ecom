@@ -1,9 +1,16 @@
 import { HttpTypes } from "@medusajs/types"
 import { NextRequest, NextResponse } from "next/server"
+import {
+  BackendUnavailableError,
+  fetchRegionsWithRetry,
+  resolveRegionCacheOnError,
+} from "./lib/util/middleware-regions"
 
 const BACKEND_URL = process.env.NEXT_PUBLIC_MEDUSA_BACKEND_URL
 const PUBLISHABLE_API_KEY = process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY
-const DEFAULT_REGION = process.env.NEXT_PUBLIC_DEFAULT_REGION || "dk"
+const DEFAULT_REGION = (
+  process.env.NEXT_PUBLIC_DEFAULT_REGION || "in"
+).toLowerCase()
 
 const regionMapCache = {
   regionMap: new Map<string, HttpTypes.StoreRegion>(),
@@ -26,31 +33,34 @@ async function getRegionMap(cacheId: string) {
     let regions: HttpTypes.StoreRegion[] | undefined
 
     try {
-      // Fetch regions from Medusa. We can't use the JS client here because middleware is running on Edge and the client needs a Node environment.
-      const response = await fetch(`${BACKEND_URL}/store/regions`, {
-        method: "GET",
-        headers: {
-          "x-publishable-api-key": PUBLISHABLE_API_KEY!,
+      // Fetch regions from Medusa. We can't use the JS client here because middleware runs on Edge.
+      const data = await fetchRegionsWithRetry<{
+        regions?: HttpTypes.StoreRegion[]
+      }>(
+        fetch,
+        `${BACKEND_URL}/store/regions`,
+        {
+          method: "GET",
+          headers: {
+            "x-publishable-api-key": PUBLISHABLE_API_KEY!,
+          },
+          next: {
+            revalidate: 3600,
+            tags: [`regions-${cacheId}`],
+          },
+          cache: "force-cache",
         },
-        next: {
-          revalidate: 3600,
-          tags: [`regions-${cacheId}`],
-        },
-        cache: "force-cache",
-      })
+        {
+          backendUrl: BACKEND_URL,
+          maxAttempts: 2,
+          retryDelayMs: 400,
+        }
+      )
 
-      if (!response.ok) {
-        throw new Error(`Backend returned ${response.status}`)
-      }
-
-      ;({ regions } = await response.json())
+      regions = data.regions
     } catch (error) {
-      // Keep using the regions we have until the backend is back, so an outage doesn't break every page
-      if (regionMap.size) {
-        return regionMap
-      }
-
-      throw error
+      // Keep using valid cached regions during a transient outage; never invent a fallback region.
+      return resolveRegionCacheOnError(regionMap, error)
     }
 
     if (!regions?.length) {
@@ -95,6 +105,22 @@ async function getCountryCode(
   return countryCode
 }
 
+function backendUnavailableResponse(error: BackendUnavailableError) {
+  console.error(`[middleware] ${error.message}`)
+
+  return new NextResponse(
+    `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Backend starting</title></head><body style="font-family:system-ui,sans-serif;max-width:36rem;margin:4rem auto;padding:0 1rem;line-height:1.5;color:#141413"><h1>Store backend is temporarily unavailable</h1><p>${error.message.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</p><p>Refresh in a few seconds once the Medusa backend is ready.</p></body></html>`,
+    {
+      status: 503,
+      headers: {
+        "content-type": "text/html; charset=utf-8",
+        "retry-after": "5",
+        "cache-control": "no-store",
+      },
+    }
+  )
+}
+
 /**
  * Middleware to handle region selection and onboarding status.
  */
@@ -107,7 +133,16 @@ export async function middleware(request: NextRequest) {
   const cacheIdCookie = request.cookies.get("_medusa_cache_id")
   const cacheId = cacheIdCookie?.value || crypto.randomUUID()
 
-  const regionMap = await getRegionMap(cacheId)
+  let regionMap: Map<string, HttpTypes.StoreRegion>
+  try {
+    regionMap = await getRegionMap(cacheId)
+  } catch (error) {
+    if (error instanceof BackendUnavailableError) {
+      return backendUnavailableResponse(error)
+    }
+    throw error
+  }
+
   const countryCode = await getCountryCode(request, regionMap)
 
   // if the country code is available, use it, otherwise use the default region

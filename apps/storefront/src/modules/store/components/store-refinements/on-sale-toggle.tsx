@@ -1,15 +1,16 @@
 "use client"
 
+import { useId } from "react"
 import { useToggleRefinement } from "react-instantsearch"
 
 import { priceAttribute } from "@lib/search-client"
 
 /**
  * Narrows to products whose calculated price is below their original in the
- * region's currency. Hides itself when nothing is discounted, which is the
- * case until a price list applies to some product.
+ * region's currency. Hides itself when nothing is discounted.
  */
 const OnSaleToggle = ({ currencyCode }: { currencyCode: string }) => {
+  const inputId = useId()
   const { value, refine, canRefine } = useToggleRefinement({
     attribute: priceAttribute("on_sale", currencyCode),
     on: true,
@@ -20,19 +21,22 @@ const OnSaleToggle = ({ currencyCode }: { currencyCode: string }) => {
   }
 
   return (
-    <label className="flex cursor-pointer items-center gap-x-2">
+    <label
+      htmlFor={inputId}
+      className="flex min-h-[44px] cursor-pointer items-center gap-x-2.5 rounded-md px-2 transition-colors hover:bg-surface"
+    >
       <input
+        id={inputId}
+        name="on-sale-only"
         type="checkbox"
         checked={value.isRefined}
         onChange={() => refine(value)}
-        className="shrink-0 accent-ui-fg-interactive"
+        className="h-4 w-4 shrink-0 rounded border-line-strong accent-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         data-testid="on-sale-toggle"
       />
-      <span className="txt-compact-small-plus text-ui-fg-subtle">
-        On sale only
-      </span>
+      <span className="flex-1 text-sm font-medium text-ink">On sale only</span>
       {typeof value.count === "number" && (
-        <span className="text-small-regular text-ui-fg-muted">
+        <span className="text-xs text-ink-muted tabular-nums">
           ({value.count})
         </span>
       )}

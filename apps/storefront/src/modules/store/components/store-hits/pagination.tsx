@@ -13,33 +13,50 @@ const SearchPagination = () => {
     return null
   }
 
-  const renderPage = (page: number) => (
-    <button
-      key={page}
-      className={clx("txt-xlarge-plus text-ui-fg-muted", {
-        "text-ui-fg-base hover:text-ui-fg-subtle": page === currentRefinement,
-      })}
-      disabled={page === currentRefinement}
-      onClick={() => refine(page)}
-    >
-      {page + 1}
-    </button>
-  )
+  const renderPage = (page: number) => {
+    const isCurrent = page === currentRefinement
+
+    return (
+      <button
+        key={page}
+        type="button"
+        aria-current={isCurrent ? "page" : undefined}
+        aria-label={`Page ${page + 1}`}
+        className={clx(
+          "inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md border text-sm font-medium tabular-nums transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+          isCurrent
+            ? "border-accent bg-accent-tint text-accent-ink"
+            : "border-transparent text-ink-secondary hover:border-line hover:bg-surface hover:text-ink"
+        )}
+        disabled={isCurrent}
+        onClick={() => refine(page)}
+      >
+        {page + 1}
+      </button>
+    )
+  }
 
   const renderEllipsis = (key: string) => (
     <span
       key={key}
-      className="txt-xlarge-plus text-ui-fg-muted items-center cursor-default"
+      aria-hidden="true"
+      className="inline-flex min-h-[44px] min-w-[28px] items-center justify-center text-sm text-ink-muted"
     >
-      ...
+      …
     </span>
   )
 
   const lastPage = nbPages - 1
 
   return (
-    <div className="flex justify-center w-full mt-12">
-      <div className="flex gap-3 items-end" data-testid="product-pagination">
+    <nav
+      aria-label="Pagination"
+      className="mt-12 flex w-full justify-center"
+    >
+      <div
+        className="flex flex-wrap items-center justify-center gap-1.5"
+        data-testid="product-pagination"
+      >
         {!pages.includes(0) && renderPage(0)}
         {!pages.includes(0) && !pages.includes(1) && renderEllipsis("start")}
         {pages.map(renderPage)}
@@ -48,7 +65,7 @@ const SearchPagination = () => {
           renderEllipsis("end")}
         {!pages.includes(lastPage) && renderPage(lastPage)}
       </div>
-    </div>
+    </nav>
   )
 }
 
