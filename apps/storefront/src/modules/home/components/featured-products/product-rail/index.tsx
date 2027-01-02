@@ -21,7 +21,13 @@ export default async function ProductRail({
     },
   })
 
-  if (!pricedProducts?.length) {
+  const visibleProducts = (pricedProducts ?? []).filter(
+    (product) =>
+      (product as { status?: string }).status === undefined ||
+      (product as { status?: string }).status === "published"
+  )
+
+  if (!visibleProducts.length) {
     return null
   }
 
@@ -44,7 +50,7 @@ export default async function ProductRail({
         </InteractiveLink>
       </div>
       <ul className="grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-5 md:grid-cols-3 xl:grid-cols-4">
-        {pricedProducts.map((product) => (
+        {visibleProducts.map((product) => (
           <li key={product.id} className="h-full">
             <ProductPreview product={product} region={region} />
           </li>

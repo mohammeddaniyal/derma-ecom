@@ -10,7 +10,12 @@ type CategoryGridProps = {
 
 const CategoryGrid = ({ categories }: CategoryGridProps) => {
   const topCategories = categories
-    .filter((category) => !category.parent_category_id && category.handle)
+    .filter(
+      (category) =>
+        !category.parent_category_id &&
+        category.handle &&
+        (category as { is_active?: boolean }).is_active !== false
+    )
     .slice(0, 8)
 
   if (!topCategories.length) {

@@ -21,7 +21,9 @@ export default async function Footer() {
   ])
 
   const topCategories = (productCategories ?? []).filter(
-    (category) => !category.parent_category_id
+    (category) =>
+      !category.parent_category_id &&
+      (category as { is_active?: boolean }).is_active !== false
   )
 
   return (

@@ -548,17 +548,25 @@ export default async function seedRuhDemo({ container }: ExecArgs) {
     }
   }
 
-  // 8. Refresh the search index synchronously so `/store/search` reflects published/draft status
+  // 8. Refresh the search index synchronously so `/store/search` keeps only published
+  // products and prunes draft starter apparel rows (without deleting DB records).
   const search = container.resolve(Modules.SEARCH)
   const { data: allProducts } = await query.graph({
     entity: "product",
-    fields: ["id"],
+    fields: ["id", "status"],
   })
+
+  const publishedCount = allProducts.filter(
+    (product) => product.status === ProductStatus.PUBLISHED
+  ).length
+  const prunedCount = allProducts.length - publishedCount
 
   await search.ingest({
     name: "product.updated",
     data: allProducts.map((product) => ({ id: product.id })),
   } as never)
 
-  logger.info(`Search index synced for ${allProducts.length} product(s).`)
+  logger.info(
+    `Search index synced: ${publishedCount} published product(s) indexed, ${prunedCount} non-published product(s) pruned.`
+  )
 }

@@ -144,12 +144,19 @@ const source = {
     rows: ProductRow[],
     context: SearchTypes.SearchIngestionContext,
   ) => {
+    // Reject non-published rows (e.g. draft starter apparel) so `graphConsume`
+    // and `graphSeed` exclude or delete them from the search index.
+    const publishedRows = rows.filter((row) => row.status === "published");
+    if (!publishedRows.length) {
+      return [];
+    }
+
     const pricing = await loadPricing(
-      rows.map((row) => row.id),
+      publishedRows.map((row) => row.id),
       context,
     );
 
-    return rows.map((row) => toDocument(row, pricing.get(row.id)));
+    return publishedRows.map((row) => toDocument(row, pricing.get(row.id)));
   },
 };
 

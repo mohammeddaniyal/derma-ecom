@@ -107,12 +107,21 @@ export default async function Home(props: {
           fields: "*variants.calculated_price,+variants.inventory_quantity,*tags",
         },
       })
-        .then(({ response }) => response.products ?? [])
+        .then(({ response }) =>
+          (response.products ?? []).filter(
+            (product) =>
+              (product as { status?: string }).status === undefined ||
+              (product as { status?: string }).status === "published"
+          )
+        )
         .catch(() => [])
     : []
 
   const hasCategories = categories.some(
-    (category) => !category.parent_category_id && category.handle
+    (category) =>
+      !category.parent_category_id &&
+      category.handle &&
+      (category as { is_active?: boolean }).is_active !== false
   )
 
   const homeUrl = `${origin}/${countryCode}`
