@@ -35,6 +35,10 @@ import {
   updateProductsWorkflow,
 } from "@medusajs/medusa/core-flows"
 
+const STOREFRONT_URL = (
+  process.env.STOREFRONT_URL || "http://localhost:8000"
+).replace(/\/$/, "")
+
 const DEMO_CATEGORIES = [
   { name: "Cleansers", handle: "cleansers" },
   { name: "Serums", handle: "serums" },
@@ -100,7 +104,7 @@ const DEMO_SKUS: DemoSku[] = [
     tagValue: "concern:barrier-care",
     priceInr: 299,
     netQuantity: "100 ml",
-    thumbnail: "/demo-products/gentle-gel-cleanser.jpg",
+    thumbnail: `${STOREFRONT_URL}/demo-products/gentle-gel-cleanser.jpg`,
     subtitle: "Fragrance-free daily gel face wash",
     description:
       "Provisional demo listing: a mild, low-foam everyday gel cleanser designed to remove excess oil and daily buildup while keeping skin feeling comfortable.",
@@ -122,7 +126,7 @@ const DEMO_SKUS: DemoSku[] = [
     tagValue: "concern:oil-control",
     priceInr: 499,
     netQuantity: "30 ml",
-    thumbnail: "/demo-products/niacinamide-serum.jpg",
+    thumbnail: `${STOREFRONT_URL}/demo-products/niacinamide-serum.jpg`,
     subtitle: "Lightweight everyday balancing serum",
     description:
       "Provisional demo listing: a simple water-based serum intended for daily layering to support balanced, calm-looking skin without added fragrance.",
@@ -144,7 +148,7 @@ const DEMO_SKUS: DemoSku[] = [
     tagValue: "concern:blemishes",
     priceInr: 549,
     netQuantity: "30 ml",
-    thumbnail: "/demo-products/salicylic-acid-serum.jpg",
+    thumbnail: `${STOREFRONT_URL}/demo-products/salicylic-acid-serum.jpg`,
     subtitle: "Targeted clarifying daily serum",
     description:
       "Provisional demo listing: a focused exfoliating serum designed for blemish-prone routines with straightforward usage guidance.",
@@ -166,7 +170,7 @@ const DEMO_SKUS: DemoSku[] = [
     tagValue: "concern:dryness",
     priceInr: 449,
     netQuantity: "50 ml",
-    thumbnail: "/demo-products/ceramide-moisturizer.jpg",
+    thumbnail: `${STOREFRONT_URL}/demo-products/ceramide-moisturizer.jpg`,
     subtitle: "Comforting everyday barrier cream",
     description:
       "Provisional demo listing: a non-greasy daily moisturizer formulated for dry and balanced skin seeking lasting everyday comfort.",
@@ -188,7 +192,7 @@ const DEMO_SKUS: DemoSku[] = [
     tagValue: "concern:sun-protection",
     priceInr: 599,
     netQuantity: "50 ml",
-    thumbnail: "/demo-products/fluid-sunscreen-spf50.jpg",
+    thumbnail: `${STOREFRONT_URL}/demo-products/fluid-sunscreen-spf50.jpg`,
     subtitle: "Everyday fluid sun protection",
     description:
       "Provisional demo listing: a lightweight daily fluid sunscreen designed to layer comfortably under everyday routines without heavy residue.",
@@ -210,7 +214,7 @@ const DEMO_SKUS: DemoSku[] = [
     tagValue: "concern:dryness",
     priceInr: 249,
     netQuantity: "10 g",
-    thumbnail: "/demo-products/everyday-lip-balm.jpg",
+    thumbnail: `${STOREFRONT_URL}/demo-products/everyday-lip-balm.jpg`,
     subtitle: "Simple daily lip care balm",
     description:
       "Provisional demo listing: a compact, fragrance-free balm made to keep lips soft and comfortable throughout the day.",
